@@ -10,6 +10,12 @@
   <img src="assets/logo.svg" alt="LazyArch logo" width="200"/>
 </p>
 
+<p align="center">
+  <img src="assets/demo.gif" alt="LazyArch running with --dry-run: the menu, the Hardware category, the plan for Printer Setup and the commands it would run" width="760"/>
+</p>
+
+<p align="center"><a href="https://marceloantonio.github.io/LazyArch/">Website</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/MarceloAntonio/LazyArch/issues/new?template=bug_report.yml">Report a bug</a></p>
+
 ---
 
 ## What is LazyArch?
@@ -25,12 +31,16 @@ The project follows the **KISS (Keep It Simple, Stupid)** philosophy, aiming for
 
 ---
 
-## What's new in v1.1.0
+## What's new in v2.0.0
 
-- Menu grouped into categories, with ✓ on what's already installed/configured
-- New: Audio, Time Sync, Printer, Flatpak, Common Apps, laptop power, zram, Starship prompt, Virtualization, Windows VM (Docker + RDP), DaVinci Resolve and System Update
-- Failed commands are reported instead of ignored, and pacman shows what it will install before doing it
-- Removed: Firewall, Desktop/WM installer, LazyVim and Proton-GE
+- `--dry-run`: see every command a feature would run, without changing anything. Works with the menu and any flag
+- Before acting, each feature lists what it will install, enable or edit, and asks to continue
+- Every command and its result is logged to `~/.cache/lazyarch/lazyarch.log`
+- Cleaner menu: done/total per category, finished items greyed out, Esc goes back, Ctrl+C quits cleanly
+- Safer hardware setup: NVIDIA cards older than the GTX 16xx are skipped instead of getting a driver that doesn't support them, and LTS/zen kernels get the DKMS driver
+- Arch Linux only: EndeavourOS runs after a warning, other derivatives are refused
+- `Install.sh` verifies the release's SHA-256 checksum
+- Removed: Windows VM (it relied on a third-party container image)
 
 Full list in the [CHANGELOG](CHANGELOG.md).
 
@@ -74,7 +84,9 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 ### Other
 - **First Setup** wizard: pick the steps, already done ones start unchecked
 - Detects what is already installed/configured (✓ in the menu) and asks before redoing it
-- Shows what pacman will install and asks before doing it
+- Lists what each feature will install, enable or edit, and asks before doing it
+- `--dry-run` shows the exact commands without running them
+- Logs every command and its result to `~/.cache/lazyarch/lazyarch.log`
 - If a command fails, tells you and asks whether to continue
 - Every feature can also run directly from the command line (see Usage)
 
@@ -119,6 +131,13 @@ After installation, run from anywhere:
 lazy-arch            # Start the interactive menu
 ```
 
+Not sure what a feature does? Add `--dry-run` to see every command it would run, without changing anything:
+
+```bash
+lazy-arch --dry-run              # The menu, in dry-run mode
+lazy-arch --dry-run --gaming     # One feature, in dry-run mode
+```
+
 You can also bypass the menu and run specific setup modules directly using CLI arguments:
 
 ```text
@@ -128,6 +147,7 @@ Options:
   -v, --version       Show version
   -h, --help          Show this help
   --first-setup       Run the first setup wizard
+  --dry-run           Show what would run, change nothing (add to any option)
 
 Base System:
   --pacman            Pacman Configuration
