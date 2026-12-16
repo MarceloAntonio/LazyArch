@@ -19,5 +19,4 @@ pub mod ssd;
 pub mod time_sync;
 pub mod update;
 pub mod virtualization;
-pub mod windows;
 pub mod zram;

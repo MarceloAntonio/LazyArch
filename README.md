@@ -65,7 +65,6 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 - Docker + Docker Compose + Buildx
 - Git configuration with SSH key generation (ed25519)
 - Virtualization with QEMU/KVM and virt-manager
-- Windows VM in Docker ([dockurr/windows](https://github.com/dockur/windows)), opened over RDP from your app menu
 
 ### Maintenance
 - System update (pacman, AUR and Flatpak in one go)
@@ -157,7 +156,6 @@ Development:
   --docker            Docker Setup
   --git               Git Setup
   --virtualization    Virtualization (QEMU/KVM)
-  --windows           Windows VM (Docker + RDP)
 
 Maintenance:
   --update            System Update
@@ -196,7 +194,6 @@ src/
     ├── time_sync.rs
     ├── update.rs
     ├── virtualization.rs
-    ├── windows.rs
     └── zram.rs
 ```
 
