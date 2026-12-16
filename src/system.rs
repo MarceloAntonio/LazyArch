@@ -85,24 +85,63 @@ pub struct Gpus {
     pub intel: bool,
     pub amd: bool,
     pub nvidia: bool,
+    /// An NVIDIA card older than Turing (GTX 16xx), which nvidia-open doesn't support.
+    pub nvidia_legacy: bool,
 }
 
 /// Every GPU vendor present, so hybrid laptops (Intel/AMD + NVIDIA) report both.
 pub fn detect_gpus() -> Gpus {
-    pacman_install(&["pciutils"]);
+    // pciutils (lspci) is part of the base install.
+    let text =
+        Command::new("lspci").output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    parse_gpus(&text)
+}
 
-    let output = Command::new("lspci").output().expect("Failed to run lspci");
-    let text = String::from_utf8_lossy(&output.stdout).to_lowercase();
+fn parse_gpus(lspci: &str) -> Gpus {
+    let text = lspci.to_lowercase();
     let gpus: Vec<&str> =
         text.lines().filter(|l| l.contains("vga") || l.contains("3d controller") || l.contains("display")).collect();
     let has = |names: &[&str]| gpus.iter().any(|l| names.iter().any(|n| l.contains(n)));
 
-    Gpus { intel: has(&["intel"]), amd: has(&["amd", "radeon", "advanced micro"]), nvidia: has(&["nvidia"]) }
+    // lspci names the chip right after the vendor, e.g. "NVIDIA Corporation GP106 [GeForce GTX 1060]".
+    // Fermi to Volta (GF, GK, GM, GP, GV) predate Turing. Unknown names count as new:
+    // brand new cards show up as "Device 2c05" until pci.ids catches up.
+    let legacy = gpus.iter().any(|l| {
+        l.split("nvidia corporation ").nth(1).and_then(|rest| rest.split_whitespace().next()).is_some_and(|chip| {
+            ["gf", "gk", "gm", "gp", "gv"].iter().any(|p| chip.starts_with(p))
+                && chip[2..].starts_with(|c: char| c.is_ascii_digit())
+        })
+    });
+
+    Gpus {
+        intel: has(&["intel"]),
+        amd: has(&["amd", "radeon", "advanced micro"]),
+        nvidia: has(&["nvidia"]),
+        nvidia_legacy: legacy,
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::os_id;
+    use super::{os_id, parse_gpus};
+
+    #[test]
+    fn parse_gpus_flags_old_nvidia() {
+        let gtx1060 = "01:00.0 VGA compatible controller: NVIDIA Corporation GP106 [GeForce GTX 1060 6GB] (rev a1)";
+        let gtx1650 = "01:00.0 VGA compatible controller: NVIDIA Corporation TU117 [GeForce GTX 1650] (rev a1)";
+        let rtx3060 = "01:00.0 3D controller: NVIDIA Corporation GA106M [GeForce RTX 3060 Mobile / Max-Q] (rev a1)";
+        let unknown = "01:00.0 VGA compatible controller: NVIDIA Corporation Device 2c05 (rev a1)";
+        let intel = "00:02.0 VGA compatible controller: Intel Corporation Alder Lake-P GT2 [Iris Xe Graphics] (rev 0c)";
+
+        let old = parse_gpus(gtx1060);
+        assert!(old.nvidia && old.nvidia_legacy && !old.intel);
+        for new in [gtx1650, rtx3060, unknown] {
+            let g = parse_gpus(new);
+            assert!(g.nvidia && !g.nvidia_legacy, "{new}");
+        }
+        let hybrid = parse_gpus(&format!("{intel}\n{rtx3060}"));
+        assert!(hybrid.intel && hybrid.nvidia && !hybrid.amd);
+    }
 
     #[test]
     fn os_id_reads_only_id() {

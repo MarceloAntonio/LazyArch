@@ -13,6 +13,8 @@
 - AUR helper is built under `~/.cache/lazyarch` instead of a fixed `/tmp` path
 - Git Setup installs openssh, so SSH key generation works on a fresh install
 - NVIDIA on linux-lts, linux-zen or linux-hardened uses nvidia-open-dkms and the kernel headers
+- NVIDIA cards older than the GTX 16xx series no longer get nvidia-open (black screen); Gaming Setup warns and skips the driver
+- GPU detection no longer runs pacman to install pciutils every time
 - Virtualization installs `iptables` (it now uses nft and replaced `iptables-nft`)
 - Install.sh downloads to a private temp dir and verifies the release's SHA-256 checksum
 

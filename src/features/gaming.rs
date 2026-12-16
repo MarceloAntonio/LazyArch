@@ -70,10 +70,13 @@ fn gpu_drivers() -> Vec<&'static str> {
         println!("  🔴 AMD GPU detected");
         packages.extend(["xf86-video-amdgpu", "mesa", "vulkan-radeon", "lib32-mesa", "lib32-vulkan-radeon"]);
     }
-    if gpus.nvidia {
+    if gpus.nvidia_legacy {
         println!("  🟢 NVIDIA GPU detected");
-        // ponytail: nvidia-open covers Turing (GTX 16xx/RTX 20xx) and newer;
-        // add AUR legacy drivers for older cards if users ask.
+        // nvidia-open on a pre-Turing card boots to a black screen, so skip the driver.
+        ui::warn("Your NVIDIA card is older than the GTX 16xx series, which the official driver no longer supports.");
+        println!("  Skipping the NVIDIA driver. See https://wiki.archlinux.org/title/NVIDIA for legacy options.");
+    } else if gpus.nvidia {
+        println!("  🟢 NVIDIA GPU detected");
         let installed: Vec<&str> = KERNELS.iter().map(|(k, _)| *k).filter(|k| is_installed(&[k])).collect();
         packages.extend(nvidia_module(&installed));
         packages.extend(["nvidia-utils", "nvidia-settings", "lib32-nvidia-utils"]);
