@@ -11,6 +11,7 @@ mod ui;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn main() {
+    ui::restore_cursor_on_ctrl_c();
     let arg = std::env::args().nth(1);
 
     match arg.as_deref() {

@@ -1,5 +1,5 @@
 use crate::system::{is_enabled, pacman_install, sudo};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::Select;
 use std::fs;
 
@@ -28,7 +28,7 @@ pub fn run() {
         .items(&options)
         .default(0)
         .interact()
-        .unwrap();
+        .or_quit();
 
     if choice == 0 {
         pacman_install(&["power-profiles-daemon"]);

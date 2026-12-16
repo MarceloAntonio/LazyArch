@@ -42,11 +42,43 @@ pub fn pick_packages(prompt: &str, items: &[(&str, &[&'static str])]) -> Vec<&'s
         .map(|((name, _), &inst)| if inst { format!("{name} (installed)") } else { name.to_string() })
         .collect();
 
-    let selected = MultiSelect::new().with_prompt(prompt).items(&names).defaults(&installed).interact().unwrap();
+    let selected = MultiSelect::new().with_prompt(prompt).items(&names).defaults(&installed).interact().or_quit();
 
     if selected.is_empty() {
         println!("Nothing selected, skipping...");
     }
 
     selected.iter().flat_map(|&idx| items[idx].1.iter().copied()).collect()
+}
+
+/// Prompt results: Ctrl+C or a closed terminal quits cleanly instead of panicking.
+pub trait OrQuit<T> {
+    fn or_quit(self) -> T;
+}
+
+impl<T> OrQuit<T> for dialoguer::Result<T> {
+    fn or_quit(self) -> T {
+        self.unwrap_or_else(|_| {
+            // dialoguer hides the cursor while a prompt is open.
+            let _ = dialoguer::console::Term::stdout().show_cursor();
+            println!("\nCancelled.");
+            std::process::exit(130);
+        })
+    }
+}
+
+/// dialoguer turns Ctrl+C into SIGINT while a prompt has the cursor hidden,
+/// which would leave the user's terminal without a cursor.
+pub fn restore_cursor_on_ctrl_c() {
+    extern "C" fn on_sigint(_: libc::c_int) {
+        let msg = b"\x1b[?25h\nCancelled.\n";
+        // Only async-signal-safe calls in here.
+        unsafe {
+            libc::write(1, msg.as_ptr().cast(), msg.len());
+            libc::_exit(130);
+        }
+    }
+    unsafe {
+        libc::signal(libc::SIGINT, on_sigint as *const () as libc::sighandler_t);
+    }
 }

@@ -1,5 +1,5 @@
 use crate::system::{is_enabled, is_installed, pacman_install, sudo};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::Confirm;
 
 pub fn done() -> bool {
@@ -14,7 +14,7 @@ pub fn run() {
     ui::warn("Being in the 'docker' group lets you run Docker without sudo, but it is root-equivalent:");
     println!("  any program you run could use Docker to take over the whole system.");
     let group =
-        Confirm::new().with_prompt("Add yourself to the docker group anyway?").default(false).interact().unwrap();
+        Confirm::new().with_prompt("Add yourself to the docker group anyway?").default(false).interact().or_quit();
 
     if group {
         let user = std::env::var("USER").expect("USER not set");

@@ -1,5 +1,5 @@
 use crate::system::{backup, detect_gpus, is_installed, pacman_install, sudo};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::MultiSelect;
 
 const PACMAN_CONF: &str = "/etc/pacman.conf";
@@ -105,7 +105,7 @@ pub fn run() {
         .items(&names)
         .defaults(&[true; 4])
         .interact()
-        .unwrap();
+        .or_quit();
 
     for &idx in &selected {
         packages.extend(EXTRAS[idx].1);

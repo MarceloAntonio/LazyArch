@@ -13,6 +13,7 @@
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 
 ### Fixed
+- Ctrl+C or a closed terminal quits cleanly ("Cancelled.") instead of panicking or leaving the cursor hidden
 - AUR helper is built under `~/.cache/lazyarch` instead of a fixed `/tmp` path
 - Git Setup installs openssh, so SSH key generation works on a fresh install
 - NVIDIA on linux-lts, linux-zen or linux-hardened uses nvidia-open-dkms and the kernel headers
@@ -56,6 +57,7 @@
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 
 ### Fixed
+- Ctrl+C or a closed terminal quits cleanly ("Cancelled.") instead of panicking or leaving the cursor hidden
 - Multilib is enabled before installing lib32 drivers
 - `pacman -Sy` partial upgrades replaced with `pacman -Syu`
 - ILoveCandy no longer duplicated on each run of the pacman configuration

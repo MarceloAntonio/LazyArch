@@ -1,5 +1,5 @@
 use crate::system::{backup, is_enabled, pacman_install, sudo, write_root};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::Confirm;
 
 const MIRRORLIST: &str = "/etc/pacman.d/mirrorlist";
@@ -21,7 +21,7 @@ pub fn run() {
         .with_prompt("Refresh mirrors automatically every week?")
         .default(!is_enabled("reflector.timer"))
         .interact()
-        .unwrap();
+        .or_quit();
 
     if auto {
         // reflector.timer reads its arguments from this file, one option per line.

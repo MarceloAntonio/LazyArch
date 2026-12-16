@@ -1,7 +1,7 @@
 use dialoguer::{Confirm, MultiSelect, Select};
 
 use crate::features::*;
-use crate::ui;
+use crate::ui::{self, OrQuit};
 
 pub struct Feature {
     pub category: &'static str,
@@ -25,7 +25,7 @@ impl Feature {
                 .with_prompt(format!("{} is already done. Run it again?", self.name))
                 .default(false)
                 .interact()
-                .unwrap();
+                .or_quit();
 
         if again {
             crate::system::log(&format!("== {}", self.name));
@@ -96,7 +96,7 @@ pub fn first_setup() {
         .items(&names)
         .defaults(&pending)
         .interact()
-        .unwrap();
+        .or_quit();
 
     if selected.is_empty() {
         println!("Nothing selected, skipping...");
@@ -123,7 +123,7 @@ pub fn main_menu() {
     items.push("Exit");
 
     loop {
-        let selection = Select::new().with_prompt("\nSelect an option").items(&items).default(0).interact().unwrap();
+        let selection = Select::new().with_prompt("\nSelect an option").items(&items).default(0).interact().or_quit();
 
         match selection {
             0 => first_setup(),
@@ -141,7 +141,8 @@ fn category_menu(category: &str) {
         let mut items: Vec<String> = features.iter().map(|f| f.label()).collect();
         items.push("Back".to_string());
 
-        let selection = Select::new().with_prompt(format!("\n{category}")).items(&items).default(0).interact().unwrap();
+        let selection =
+            Select::new().with_prompt(format!("\n{category}")).items(&items).default(0).interact().or_quit();
 
         match features.get(selection) {
             Some(f) => f.run_checked(),

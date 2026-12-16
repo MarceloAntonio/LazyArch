@@ -1,5 +1,5 @@
 use crate::system::{self, is_enabled, pacman_install, sudo};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::MultiSelect;
 use std::process::Command;
 
@@ -75,7 +75,7 @@ pub fn run() {
         .items(&options)
         .defaults(&[true, true, true, true, !is_enabled("paccache.timer")])
         .interact()
-        .unwrap();
+        .or_quit();
 
     if selected.is_empty() {
         println!("Nothing selected, skipping...");

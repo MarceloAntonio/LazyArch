@@ -1,6 +1,6 @@
 use crate::features::aur;
 use crate::system::{self, detect_gpus, is_installed, pacman_install};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::{Confirm, Select};
 
 const EDITIONS: [(&str, &str); 2] =
@@ -20,13 +20,13 @@ pub fn run() {
 
     let names: Vec<&str> = EDITIONS.iter().map(|(name, _)| *name).collect();
     let idx =
-        Select::new().with_prompt("Select a DaVinci Resolve edition").items(&names).default(0).interact().unwrap();
+        Select::new().with_prompt("Select a DaVinci Resolve edition").items(&names).default(0).interact().or_quit();
 
     let go = Confirm::new()
         .with_prompt("It downloads ~3 GB and needs ~12 GB free while building (more for Studio). Continue?")
         .default(true)
         .interact()
-        .unwrap();
+        .or_quit();
     if !go {
         return;
     }

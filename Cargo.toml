@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 dialoguer = "0.11"
 colored = "2"
+# Already pulled in by dialoguer, used for the Ctrl+C handler.
+libc = "0.2"

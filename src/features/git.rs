@@ -1,5 +1,5 @@
 use crate::system::{self, pacman_install, succeeds};
-use crate::ui;
+use crate::ui::{self, OrQuit};
 use dialoguer::{Confirm, Input};
 
 pub fn done() -> bool {
@@ -12,15 +12,15 @@ pub fn run() {
     // ssh-keygen comes from openssh, which is not in the base install.
     pacman_install(&["git", "openssh"]);
 
-    let name: String = Input::new().with_prompt("Git user name").interact_text().unwrap();
+    let name: String = Input::new().with_prompt("Git user name").interact_text().or_quit();
     system::run("git", &["config", "--global", "user.name", &name]);
 
-    let email: String = Input::new().with_prompt("Git user email").interact_text().unwrap();
+    let email: String = Input::new().with_prompt("Git user email").interact_text().or_quit();
     system::run("git", &["config", "--global", "user.email", &email]);
 
     ui::success("Git configured!");
 
-    let gen_ssh = Confirm::new().with_prompt("Generate SSH key? (ed25519)").default(true).interact().unwrap();
+    let gen_ssh = Confirm::new().with_prompt("Generate SSH key? (ed25519)").default(true).interact().or_quit();
 
     if gen_ssh {
         let home = std::env::var("HOME").expect("HOME not set");
