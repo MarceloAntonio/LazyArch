@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.0] - 2026-12-16
 
 ### Added
 - Bug report template that asks for the distro, version and log
