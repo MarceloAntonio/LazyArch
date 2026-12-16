@@ -1,7 +1,7 @@
 use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
-use std::process::{exit, Command, ExitStatus, Stdio};
+use std::process::{Command, ExitStatus, Stdio, exit};
 
 use dialoguer::Confirm;
 
@@ -37,11 +37,8 @@ fn check(cmd: &str, args: &[&str], result: io::Result<ExitStatus>) {
     };
 
     ui::error(&error);
-    let keep_going = Confirm::new()
-        .with_prompt("Continue anyway? (No quits LazyArch)")
-        .default(false)
-        .interact()
-        .unwrap_or(false);
+    let keep_going =
+        Confirm::new().with_prompt("Continue anyway? (No quits LazyArch)").default(false).interact().unwrap_or(false);
 
     if !keep_going {
         exit(1);
@@ -50,15 +47,12 @@ fn check(cmd: &str, args: &[&str], result: io::Result<ExitStatus>) {
 
 /// Writes a root-owned file (under /etc) by piping `content` into `sudo tee`.
 pub fn write_root(path: &str, content: &str) {
-    let result = Command::new("sudo")
-        .args(["tee", path])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .spawn()
-        .and_then(|mut child| {
+    let result = Command::new("sudo").args(["tee", path]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().and_then(
+        |mut child| {
             child.stdin.take().expect("stdin is piped").write_all(content.as_bytes())?;
             child.wait()
-        });
+        },
+    );
     check("sudo", &["tee", path], result);
 }
 
@@ -68,12 +62,7 @@ pub fn sudo(args: &[&str]) {
 
 /// Runs a command silently and reports whether it succeeded. For checks only.
 pub fn succeeds(cmd: &str, args: &[&str]) -> bool {
-    Command::new(cmd)
-        .args(args)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|s| s.success())
+    Command::new(cmd).args(args).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
 }
 
 /// True only if every package is installed.
@@ -112,15 +101,9 @@ pub fn detect_gpus() -> Gpus {
 
     let output = Command::new("lspci").output().expect("Failed to run lspci");
     let text = String::from_utf8_lossy(&output.stdout).to_lowercase();
-    let gpus: Vec<&str> = text
-        .lines()
-        .filter(|l| l.contains("vga") || l.contains("3d controller") || l.contains("display"))
-        .collect();
+    let gpus: Vec<&str> =
+        text.lines().filter(|l| l.contains("vga") || l.contains("3d controller") || l.contains("display")).collect();
     let has = |names: &[&str]| gpus.iter().any(|l| names.iter().any(|n| l.contains(n)));
 
-    Gpus {
-        intel: has(&["intel"]),
-        amd: has(&["amd", "radeon", "advanced micro"]),
-        nvidia: has(&["nvidia"]),
-    }
+    Gpus { intel: has(&["intel"]), amd: has(&["amd", "radeon", "advanced micro"]), nvidia: has(&["nvidia"]) }
 }

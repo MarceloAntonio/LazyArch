@@ -1,6 +1,6 @@
-use std::process::Command;
 use crate::system::{pacman_install, sudo};
 use crate::ui;
+use std::process::Command;
 
 pub fn done() -> bool {
     Command::new("flatpak")

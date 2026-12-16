@@ -1,6 +1,6 @@
-use std::path::Path;
 use crate::system::{backup, pacman_install, sudo, write_root};
 use crate::ui;
+use std::path::Path;
 
 const CONF: &str = "/etc/systemd/zram-generator.conf";
 

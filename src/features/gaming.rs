@@ -1,9 +1,11 @@
-use dialoguer::MultiSelect;
 use crate::system::{backup, detect_gpus, is_installed, pacman_install, sudo};
 use crate::ui;
+use dialoguer::MultiSelect;
 
 const PACMAN_CONF: &str = "/etc/pacman.conf";
 
+// Aligned by hand, keep it a table.
+#[rustfmt::skip]
 const EXTRAS: [(&str, &[&str]); 4] = [
     ("Steam",                            &["steam"]),
     ("Wine + Winetricks + Lutris",       &["wine", "winetricks", "lutris"]),

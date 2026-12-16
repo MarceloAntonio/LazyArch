@@ -42,12 +42,7 @@ pub fn pick_packages(prompt: &str, items: &[(&str, &[&'static str])]) -> Vec<&'s
         .map(|((name, _), &inst)| if inst { format!("{name} (installed)") } else { name.to_string() })
         .collect();
 
-    let selected = MultiSelect::new()
-        .with_prompt(prompt)
-        .items(&names)
-        .defaults(&installed)
-        .interact()
-        .unwrap();
+    let selected = MultiSelect::new().with_prompt(prompt).items(&names).defaults(&installed).interact().unwrap();
 
     if selected.is_empty() {
         println!("Nothing selected, skipping...");

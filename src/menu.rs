@@ -43,6 +43,7 @@ const MAINTENANCE: &str = "Maintenance";
 const CATEGORIES: [&str; 5] = [BASE, HARDWARE, DESKTOP, DEV, MAINTENANCE];
 
 // Single source of truth: menu, CLI flags, --help and First Setup all come from here.
+#[rustfmt::skip]
 pub const FEATURES: &[Feature] = &[
     Feature { category: BASE,        flag: "--pacman",      name: "Pacman Configuration",     run: pacman_config::run, done: pacman_config::done, first_setup: true },
     Feature { category: BASE,        flag: "--mirrors",     name: "Update Mirrors",           run: mirrors::run,       done: mirrors::done,    first_setup: true },
@@ -120,12 +121,7 @@ pub fn main_menu() {
     items.push("Exit");
 
     loop {
-        let selection = Select::new()
-            .with_prompt("\nSelect an option")
-            .items(&items)
-            .default(0)
-            .interact()
-            .unwrap();
+        let selection = Select::new().with_prompt("\nSelect an option").items(&items).default(0).interact().unwrap();
 
         match selection {
             0 => first_setup(),
@@ -143,12 +139,7 @@ fn category_menu(category: &str) {
         let mut items: Vec<String> = features.iter().map(|f| f.label()).collect();
         items.push("Back".to_string());
 
-        let selection = Select::new()
-            .with_prompt(format!("\n{category}"))
-            .items(&items)
-            .default(0)
-            .interact()
-            .unwrap();
+        let selection = Select::new().with_prompt(format!("\n{category}")).items(&items).default(0).interact().unwrap();
 
         match features.get(selection) {
             Some(f) => f.run_checked(),

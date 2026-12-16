@@ -1,8 +1,8 @@
-use std::fs;
-use std::path::Path;
-use dialoguer::Select;
 use crate::system::{self, pacman_install};
 use crate::ui;
+use dialoguer::Select;
+use std::fs;
+use std::path::Path;
 
 const HELPERS: [&str; 2] = ["yay", "paru"];
 
@@ -19,13 +19,7 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
-
-    let idx = Select::new()
-        .with_prompt("Select an AUR helper")
-        .items(&HELPERS)
-        .default(0)
-        .interact()
-        .unwrap();
+    let idx = Select::new().with_prompt("Select an AUR helper").items(&HELPERS).default(0).interact().unwrap();
 
     let helper = HELPERS[idx];
 

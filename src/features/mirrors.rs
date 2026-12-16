@@ -1,6 +1,6 @@
-use dialoguer::Confirm;
 use crate::system::{backup, is_enabled, pacman_install, sudo, write_root};
 use crate::ui;
+use dialoguer::Confirm;
 
 const MIRRORLIST: &str = "/etc/pacman.d/mirrorlist";
 const REFLECTOR_CONF: &str = "/etc/xdg/reflector/reflector.conf";

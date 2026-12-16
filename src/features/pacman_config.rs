@@ -12,10 +12,14 @@ pub fn run() {
 
     ui::info("Enabling colors, parallel downloads and progress bar...");
     sudo(&[
-        "sed", "-i",
-        "-e", "s/^#Color/Color/",
-        "-e", "s/^#ParallelDownloads/ParallelDownloads/",
-        "-e", "s/^NoProgressBar/#NoProgressBar/",
+        "sed",
+        "-i",
+        "-e",
+        "s/^#Color/Color/",
+        "-e",
+        "s/^#ParallelDownloads/ParallelDownloads/",
+        "-e",
+        "s/^NoProgressBar/#NoProgressBar/",
         PATH,
     ]);
 

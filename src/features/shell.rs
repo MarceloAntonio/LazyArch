@@ -1,8 +1,8 @@
-use std::fs;
-use std::path::Path;
-use dialoguer::{Confirm, Select};
 use crate::system::{self, pacman_install};
 use crate::ui;
+use dialoguer::{Confirm, Select};
+use std::fs;
+use std::path::Path;
 
 /// Arch's default login shell is bash, anything else means it was changed.
 pub fn done() -> bool {
@@ -11,6 +11,7 @@ pub fn done() -> bool {
 
 pub fn run() {
     // (name, packages, path)
+    #[rustfmt::skip]
     let shells: [(&str, &[&str], &str); 6] = [
         ("Bash",    &["bash"],                   "/usr/bin/bash"),
         ("Zsh",     &["zsh", "zsh-completions"], "/usr/bin/zsh"),
@@ -23,12 +24,7 @@ pub fn run() {
     let mut names: Vec<&str> = shells.iter().map(|(name, _, _)| *name).collect();
     names.push("Back");
 
-    let idx = Select::new()
-        .with_prompt("Select a shell")
-        .items(&names)
-        .default(0)
-        .interact()
-        .unwrap();
+    let idx = Select::new().with_prompt("Select a shell").items(&names).default(0).interact().unwrap();
 
     let Some((name, packages, path)) = shells.get(idx) else {
         return;

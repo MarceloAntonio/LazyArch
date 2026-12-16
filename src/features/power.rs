@@ -1,7 +1,7 @@
-use std::fs;
-use dialoguer::Select;
 use crate::system::{is_enabled, pacman_install, sudo};
 use crate::ui;
+use dialoguer::Select;
+use std::fs;
 
 fn has_battery() -> bool {
     fs::read_dir("/sys/class/power_supply")

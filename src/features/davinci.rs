@@ -1,12 +1,10 @@
-use dialoguer::{Confirm, Select};
 use crate::features::aur;
 use crate::system::{self, detect_gpus, is_installed, pacman_install};
 use crate::ui;
+use dialoguer::{Confirm, Select};
 
-const EDITIONS: [(&str, &str); 2] = [
-    ("Free", "davinci-resolve"),
-    ("Studio (needs a paid license)", "davinci-resolve-studio"),
-];
+const EDITIONS: [(&str, &str); 2] =
+    [("Free", "davinci-resolve"), ("Studio (needs a paid license)", "davinci-resolve-studio")];
 
 pub fn done() -> bool {
     EDITIONS.iter().any(|(_, package)| is_installed(&[package]))
@@ -21,12 +19,8 @@ pub fn run() {
     };
 
     let names: Vec<&str> = EDITIONS.iter().map(|(name, _)| *name).collect();
-    let idx = Select::new()
-        .with_prompt("Select a DaVinci Resolve edition")
-        .items(&names)
-        .default(0)
-        .interact()
-        .unwrap();
+    let idx =
+        Select::new().with_prompt("Select a DaVinci Resolve edition").items(&names).default(0).interact().unwrap();
 
     let go = Confirm::new()
         .with_prompt("It downloads ~3 GB and needs ~12 GB free while building (more for Studio). Continue?")

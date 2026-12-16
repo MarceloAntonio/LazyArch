@@ -1,6 +1,6 @@
-use std::fs;
 use crate::system::{is_enabled, pacman_install, succeeds, sudo};
 use crate::ui;
+use std::fs;
 
 pub fn done() -> bool {
     is_enabled("libvirtd.service")

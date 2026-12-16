@@ -1,6 +1,8 @@
 use crate::system::{is_installed, pacman_install};
 use crate::ui;
 
+// Aligned by hand, keep it a table.
+#[rustfmt::skip]
 const FONTS: [(&str, &[&str]); 10] = [
     ("JetBrains Mono", &["ttf-jetbrains-mono-nerd"]),
     ("Fira Code",      &["ttf-firacode-nerd"]),

@@ -1,6 +1,6 @@
-use std::process::Command;
 use crate::system::sudo;
 use crate::ui;
+use std::process::Command;
 
 pub fn done() -> bool {
     Command::new("timedatectl")
