@@ -9,7 +9,8 @@ pub fn done() -> bool {
 pub fn run() {
     ui::info("Git Configuration\n");
 
-    pacman_install(&["git"]);
+    // ssh-keygen comes from openssh, which is not in the base install.
+    pacman_install(&["git", "openssh"]);
 
     let name: String = Input::new()
         .with_prompt("Git user name")
