@@ -35,7 +35,8 @@ jobs:
   # A wrong package name makes pacman abort the whole install, and Arch renames packages.
   packages:
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    # The official Arch image, from GitHub's registry (Docker Hub pulls fail from Actions at times).
+    container: ghcr.io/archlinux/archlinux:latest
     steps:
       - uses: actions/checkout@v4
 
