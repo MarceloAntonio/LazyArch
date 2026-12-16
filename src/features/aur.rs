@@ -37,7 +37,9 @@ pub fn run() {
     let build_dir = Path::new(&home).join(".cache/lazyarch").join(helper);
     let build_dir_str = build_dir.to_string_lossy();
     // A leftover dir from a failed run would make `git clone` fail.
-    let _ = fs::remove_dir_all(&build_dir);
+    if !system::dry_run() {
+        let _ = fs::remove_dir_all(&build_dir);
+    }
     if let Some(parent) = build_dir.parent() {
         fs::create_dir_all(parent).expect("Failed to create build directory");
     }
@@ -48,6 +50,8 @@ pub fn run() {
     ui::info(&format!("Building and installing {helper}..."));
     system::run("makepkg", &["-si", "-D", &build_dir_str]);
 
-    let _ = fs::remove_dir_all(&build_dir);
+    if !system::dry_run() {
+        let _ = fs::remove_dir_all(&build_dir);
+    }
     ui::success(&format!("{helper} installed!"));
 }

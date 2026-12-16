@@ -6,6 +6,7 @@
 - Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
 
 ### Added
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
@@ -25,6 +26,7 @@
 ## [1.1.0] - 2026-10-09
 
 ### Added
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - Menu grouped into category submenus
 - Audio (PipeWire), Time Sync (NTP), Printer (CUPS), Flatpak + Flathub, Common Apps
 - Laptop power management (power-profiles-daemon or TLP) and zram
@@ -37,6 +39,7 @@
 - Fonts and Languages pre-select what's already installed
 
 ### Added
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
@@ -50,6 +53,7 @@
 - Arch/root checks also apply to CLI flags
 
 ### Added
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
@@ -70,6 +74,7 @@
 ## [1.0.0]
 
 ### Added
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - Pacman configuration (colors, parallel downloads, ILoveCandy)
 - Mirror optimization via reflector
 - AUR helper installation (yay)

@@ -77,6 +77,7 @@ pub fn print_help() {
     println!("  -v, --version       Show version");
     println!("  -h, --help          Show this help");
     println!("  --first-setup       Run the first setup wizard");
+    println!("  --dry-run           Show what would run, change nothing (add to any option)");
     for category in CATEGORIES {
         println!("\n{category}:");
         for f in FEATURES.iter().filter(|f| f.category == category) {

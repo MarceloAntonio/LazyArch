@@ -2,7 +2,9 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio, exit};
+use std::sync::atomic::{AtomicBool, Ordering};
 
+use colored::Colorize;
 use dialoguer::Confirm;
 
 use crate::ui;
@@ -47,8 +49,22 @@ pub fn log(line: &str) {
     }
 }
 
+static DRY_RUN: AtomicBool = AtomicBool::new(false);
+
+pub fn set_dry_run() {
+    DRY_RUN.store(true, Ordering::Relaxed);
+}
+
+/// With --dry-run, actions only print what they would do. Checks and reads still run.
+pub fn dry_run() -> bool {
+    DRY_RUN.load(Ordering::Relaxed)
+}
+
 /// Runs a command. On failure, asks whether to keep going and quits if not.
 pub fn run(cmd: &str, args: &[&str]) {
+    if dry_run() {
+        return println!("{} {cmd} {}", "[dry-run] would run:".dimmed(), args.join(" "));
+    }
     check(cmd, args, Command::new(cmd).args(args).status());
 }
 
@@ -73,6 +89,9 @@ fn check(cmd: &str, args: &[&str], result: io::Result<ExitStatus>) {
 
 /// Writes a root-owned file (under /etc) by piping `content` into `sudo tee`.
 pub fn write_root(path: &str, content: &str) {
+    if dry_run() {
+        return println!("{} {path}:\n{content}", "[dry-run] would write".dimmed());
+    }
     let result = Command::new("sudo").args(["tee", path]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().and_then(
         |mut child| {
             child.stdin.take().expect("stdin is piped").write_all(content.as_bytes())?;

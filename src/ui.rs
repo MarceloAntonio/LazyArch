@@ -17,6 +17,9 @@ pub fn banner() {
 }
 
 pub fn success(msg: &str) {
+    if crate::system::dry_run() {
+        return println!("{} {}", "[dry-run] would end with:".dimmed(), msg);
+    }
     println!("{} {}", "✓".green().bold(), msg);
 }
 

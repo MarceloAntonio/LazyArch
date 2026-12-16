@@ -12,7 +12,13 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn main() {
     ui::restore_cursor_on_ctrl_c();
-    let arg = std::env::args().nth(1);
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    // --dry-run works with the menu and with any feature flag, in any position.
+    if let Some(i) = args.iter().position(|a| a == "--dry-run") {
+        args.remove(i);
+        system::set_dry_run();
+    }
+    let arg = args.first().cloned();
 
     match arg.as_deref() {
         Some("-v" | "--version") => return println!("lazy-arch {VERSION}"),
@@ -43,6 +49,9 @@ fn main() {
     }
 
     system::start_log();
+    if system::dry_run() {
+        ui::info("Dry run: nothing will be installed or changed, LazyArch only shows the commands.");
+    }
 
     match arg.as_deref() {
         None => {

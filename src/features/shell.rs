@@ -71,6 +71,9 @@ fn prettify(shell: &str) {
     let rc = Path::new(&home).join(rc);
     let content = append_missing(fs::read_to_string(&rc).unwrap_or_default(), lines);
 
+    if system::dry_run() {
+        return println!("[dry-run] would add to {}: {}", rc.display(), lines.join(" | "));
+    }
     if let Some(dir) = rc.parent() {
         fs::create_dir_all(dir).expect("Failed to create config directory");
     }
