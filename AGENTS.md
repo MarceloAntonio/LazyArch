@@ -1,89 +1,64 @@
 # AGENTS.md
 
-Guide for AI coding agents (and humans) working on LazyArch.
-
-## What this project is
-
-LazyArch is an interactive post-install tool for Arch Linux, written in Rust. A beginner installs Arch, runs `lazy-arch`, and gets a usable system (drivers, audio, apps, dev tools) by picking options from a menu. Keep that user in mind: clear messages, safe defaults, nothing destructive without asking.
+LazyArch is an interactive post-install tool for Arch Linux, in Rust. A beginner runs `lazy-arch` on a fresh install and picks drivers, audio, apps and dev tools from a menu. Write for that user: clear messages, safe defaults, nothing risky or destructive without asking.
 
 ## Commands
 
 ```bash
-cargo build                        # build
-cargo clippy -- -D warnings        # must pass, CI fails on any warning
-cargo test                         # must pass, CI runs it
-cargo run -- --help                # check flags/menu text without touching the system
+cargo fmt                              # CI runs cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo run -- --help                    # safe: prints flags, touches nothing
+.github/check-packages.sh              # every package name exists (needs pacman)
 ```
 
-CI (`.github/workflows/ci.yml`) runs build, clippy and tests on every push and PR to `main`.
+CI runs all of these, plus `shellcheck` on the shell scripts, on every PR to `main`.
 
-Features install packages and edit `/etc`, so **don't run them on your own machine to test**. Use an Arch VM. For a quick check, run `cargo run -- --help` and the `done()` checks, which are read-only.
+Never run a feature on your own machine to test it: features install packages and edit `/etc`. Locally, only `--help`, the `done()` checks (read-only) and `cargo test`. Anything else goes in an Arch VM.
 
-## Layout
+## How the code fits together
 
-```
-src/
-├── main.rs      # --help/--version, Arch + non-root checks, dispatches CLI flags
-├── menu.rs      # FEATURES table + CATEGORIES: menus, flags, --help, First Setup
-├── system.rs    # run/sudo, pacman_install, is_installed, is_enabled, backup, write_root, detect_gpus
-├── ui.rs        # colored output (info/success/warn/error), pick_packages
-└── features/    # one file per feature
-```
+- `src/menu.rs` holds `FEATURES`, the single table that generates the menu, the CLI flags, `--help` and First Setup.
+- `src/system.rs` has the helpers every feature uses: `run`, `sudo`, `pacman_install`, `is_installed`, `is_enabled`, `backup`, `write_root`, `detect_gpus`.
+- `src/features/<name>.rs`, one per feature, each with `pub fn run()` and `pub fn done() -> bool`. `done()` is a read-only check of the system that drives the ✓ in the menu. Features without state (lists, maintenance) use `|| false` in the table.
 
-## Adding a feature
-
-1. Create `src/features/<name>.rs` with:
-   - `pub fn run()`: does the work.
-   - `pub fn done() -> bool`: **read-only** check of the system (package installed, unit enabled, config line present). It drives the ✓ in the menu and the defaults in First Setup. Use `|| false` in the table for features without state, like lists or maintenance.
-2. Add `pub mod <name>;` to `src/features/mod.rs` (alphabetical).
-3. Add one `Feature { category, flag, name, run, done, first_setup }` line to `FEATURES` in `src/menu.rs`. The menu entry, CLI flag and `--help` come from it. The test in `menu.rs` fails if the category is missing from `CATEGORIES` or the flag is duplicated.
-4. Update the Features list and the Usage block in `README.md` (paste the output of `cargo run -- --help`), and add a line to `CHANGELOG.md` under `[Unreleased]`.
-
-Copy the shape of an existing feature: `ssd.rs` is the simple case, `languages.rs` is a package list, and `mirrors.rs` writes config.
+To add a feature: create the file (copy `ssd.rs` for a simple one, `languages.rs` for a package list, `mirrors.rs` for one that writes config), add `pub mod` to `src/features/mod.rs` in alphabetical order, add one line to `FEATURES`, then update the Features list and the `--help` block in `README.md` and add a line under `[Unreleased]` in `CHANGELOG.md`.
 
 ## Rules
 
-These come from decisions already made. Don't reverse them without the maintainer asking.
+These are decisions already made. Don't reverse them unless the maintainer asks.
+
+**Software sources**
+- Official repos only. The single exception: DaVinci Resolve comes from the AUR, through the installed helper (`aur::installed_helper()`).
+- No third-party container images, no remote scripts (`curl | bash`), no downloaded binaries.
+- Every package name you add must pass `.github/check-packages.sh`. Arch renames packages (`nvidia` → `nvidia-open`, `iptables-nft` → `iptables`), and one wrong name aborts the whole pacman transaction. A new lowercase string that isn't a package (a command, a unit) goes in `.github/not-packages.txt`.
 
 **Running commands**
-- Always use `system::run`, `system::sudo` or `system::pacman_install`. Never use `Command::new(..).status().expect(..)`: it ignores non-zero exit codes. The helpers report failures and ask the user whether to continue.
-- Use `system::succeeds` only for silent checks (inside `done()` and similar), never for actions.
-- Never add `--noconfirm`. pacman should show what it will install and ask first.
-- Use `pacman -Syu`, never `pacman -Sy`. A sync without an upgrade is an unsupported partial upgrade.
-- The program refuses to run as root. Use `sudo` per command, and only where root is needed.
+- Use `system::run`, `system::sudo` or `system::pacman_install` for actions. They check the exit code and ask whether to continue. `system::succeeds` is only for silent checks.
+- Never `--noconfirm`: pacman shows what it will install and asks.
+- `pacman -Syu`, never `pacman -Sy` (a partial upgrade is unsupported).
+- LazyArch refuses to run as root. Use `sudo` per command, only where root is needed.
 
-**Packages**
-- Official repos only. The one exception is DaVinci Resolve, which uses the installed AUR helper (`aur::installed_helper()`).
-- Check every package name before using it: `pacman -Si <name>` (or `pacman -Sg` for groups). Arch renames packages (`nvidia` became `nvidia-open`, and `cargo` ships inside `rust`). A wrong name makes pacman abort the whole transaction.
-- Never download and run remote scripts (`curl | bash` and the like).
+**Editing the system**
+- `system::backup(path)` before the first edit of a config file.
+- Write root-owned files with `system::write_root`, never through a temp file.
+- No fixed paths in `/tmp`: another user can create them first. Build or download under `~/.cache/lazyarch` or a `mktemp -d` dir.
+- Edits are idempotent: running a feature twice changes nothing the second time (see `shell.rs` `append_missing`).
+- Never delete user data (configs, keys, home directories). There is no uninstall or revert feature, by design.
 
-**Editing system files**
-- Call `system::backup(path)` before the first edit of any config file. It creates `path.bak` once.
-- Write root-owned files with `system::write_root(path, content)`, which pipes into `sudo tee`. Don't write a predictable temp file under `/tmp` and copy it.
-- Edits must be idempotent: running a feature twice must not duplicate lines. Check before appending, like `pacman_config.rs` does with ILoveCandy and `shell.rs` with `append_missing`.
-- Never delete user data (configs, keys, home directories). There is no revert or uninstall feature by design.
+**Code**
+- Keep it small: option lists are `const` tables `[(name, &[packages])]`, marked `#[rustfmt::skip]` to stay aligned. Reuse the helpers in `system.rs` and `ui.rs` before writing new ones.
+- No new crates unless std, `dialoguer` and `colored` really can't do it.
+- Logic that can break quietly (parsing, escaping, generated files, package selection) gets one small `#[cfg(test)]` test. See `menu.rs`, `shell.rs`, `gaming.rs`.
+- Comments explain why, not what.
 
-**Style**
-- All user-facing text is in English. No i18n.
-- Keep it small: lists of options are `const` tables `[(name, &[packages])]`, not new abstractions. Reuse the helpers in `system.rs` and `ui.rs` before writing new ones.
-- No new crates unless the standard library and `dialoguer`/`colored` really can't do it.
-- Match the surrounding code. Comments explain *why*, not *what*.
-- Logic that can break quietly (parsing, escaping, generated files) gets one small `#[cfg(test)]` test. See `menu.rs`, `shell.rs` and `windows.rs`.
-
-**Security**
-- Anything that listens on a port binds to `127.0.0.1` (see `windows.rs`).
-- Files that hold passwords are created with `0600` (data) or `0700` (scripts).
-- Quote values in generated YAML and shell. Tests in `windows.rs` cover this.
+**Language**
+- Everything is in English: code, comments, messages to the user, docs, commit messages, workflows. No i18n.
 
 ## Commits and releases
 
 - Small, focused commits with an imperative subject ("Add printer setup", "Fix multilib order").
-- `main` is the only long-lived branch. PRs target `main`, and CI must be green before merging.
-- To release:
-  1. Bump `version` in `Cargo.toml`.
-  2. Rename `[Unreleased]` in `CHANGELOG.md` to `[x.y.z] - YYYY-MM-DD`.
-  3. Update "What's new" in `README.md`.
-  4. Commit, then `git tag vX.Y.Z && git push && git push origin vX.Y.Z`.
-
-  The `Release` workflow builds and publishes the binary that `Install.sh` downloads.
-- Removing or renaming a CLI flag breaks users' scripts, so that change needs a major version.
+- No `Co-Authored-By` or any other mention of AI in commits or PRs. The maintainer is the author.
+- `main` is the only long-lived branch. PRs target `main` and need a green CI.
+- Removing or renaming a CLI flag breaks users' scripts: that needs a major version.
+- Release: bump `version` in `Cargo.toml`, rename `[Unreleased]` in `CHANGELOG.md` to `[x.y.z] - YYYY-MM-DD`, update "What's new" in `README.md`, commit, then `git tag vX.Y.Z && git push && git push origin vX.Y.Z`. The Release workflow publishes the binary and its `.sha256`, which `Install.sh` verifies.
