@@ -7,21 +7,13 @@ use dialoguer::Confirm;
 
 use crate::ui;
 
-pub fn is_arch_based() -> bool {
-    let Ok(content) = fs::read_to_string("/etc/os-release") else {
-        return false;
-    };
+/// The `ID=` of /etc/os-release, e.g. "arch" or "endeavouros". Empty if unknown.
+pub fn distro() -> String {
+    os_id(&fs::read_to_string("/etc/os-release").unwrap_or_default())
+}
 
-    for line in content.lines() {
-        if let Some(value) = line.strip_prefix("ID=").or_else(|| line.strip_prefix("ID_LIKE=")) {
-            let value = value.trim_matches('"').to_lowercase();
-            if value.split_whitespace().any(|v| v == "arch") {
-                return true;
-            }
-        }
-    }
-
-    false
+fn os_id(os_release: &str) -> String {
+    os_release.lines().find_map(|l| l.strip_prefix("ID=")).unwrap_or("").trim_matches('"').to_lowercase()
 }
 
 /// Runs a command. On failure, asks whether to keep going and quits if not.
@@ -106,4 +98,18 @@ pub fn detect_gpus() -> Gpus {
     let has = |names: &[&str]| gpus.iter().any(|l| names.iter().any(|n| l.contains(n)));
 
     Gpus { intel: has(&["intel"]), amd: has(&["amd", "radeon", "advanced micro"]), nvidia: has(&["nvidia"]) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::os_id;
+
+    #[test]
+    fn os_id_reads_only_id() {
+        assert_eq!(os_id("NAME=\"Arch Linux\"\nID=arch\nBUILD_ID=rolling\n"), "arch");
+        assert_eq!(os_id("NAME=EndeavourOS\nID=\"endeavouros\"\nID_LIKE=\"arch\"\n"), "endeavouros");
+        assert_eq!(os_id("NAME=\"Manjaro Linux\"\nID=manjaro\nID_LIKE=arch\n"), "manjaro");
+        assert_eq!(os_id("NAME=\"CachyOS Linux\"\nID=cachyos\nID_LIKE=arch\n"), "cachyos");
+        assert_eq!(os_id(""), "");
+    }
 }

@@ -6,6 +6,7 @@
 - Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
 
 ### Changed
+- Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 
 ### Fixed
@@ -30,6 +31,7 @@
 - Fonts and Languages pre-select what's already installed
 
 ### Changed
+- Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Failed commands are now reported and LazyArch asks whether to continue (they used to be ignored)
 - pacman shows what it will install and asks for confirmation (no more `--noconfirm`)
 - Mirrors: reflector picks the fastest mirrors automatically instead of a fixed country list
@@ -39,6 +41,7 @@
 - Arch/root checks also apply to CLI flags
 
 ### Changed
+- Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 
 ### Fixed

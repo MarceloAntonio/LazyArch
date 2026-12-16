@@ -1,6 +1,8 @@
 use std::os::unix::fs::MetadataExt;
 use std::process::exit;
 
+use dialoguer::Confirm;
+
 mod features;
 mod menu;
 mod system;
@@ -18,9 +20,21 @@ fn main() {
     }
 
     // Checked before any feature flag runs, not just the menu.
-    if !system::is_arch_based() {
-        ui::error("This system is not Arch-based, LazyArch only supports Arch Linux and its derivatives.");
-        exit(1);
+    // Arch only. EndeavourOS stays close enough to try, other derivatives
+    // (Manjaro, CachyOS...) ship their own repos, kernels and drivers.
+    match system::distro().as_str() {
+        "arch" => {}
+        "endeavouros" => {
+            ui::warn("LazyArch is made for Arch Linux. EndeavourOS is not tested, use it at your own risk.");
+            let go = Confirm::new().with_prompt("Continue anyway?").default(false).interact().unwrap_or(false);
+            if !go {
+                exit(1);
+            }
+        }
+        other => {
+            ui::error(&format!("LazyArch only supports Arch Linux (this system is '{other}')."));
+            exit(1);
+        }
     }
     if std::fs::metadata("/proc/self").is_ok_and(|m| m.uid() == 0) {
         ui::error("Don't run LazyArch as root or with sudo, it asks for sudo when needed.");

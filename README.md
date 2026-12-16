@@ -14,7 +14,7 @@
 
 ## What is LazyArch?
 
-LazyArch is a tool that automates boring or time-consuming installations and configurations on Arch Linux and Arch-based systems.
+LazyArch is a tool that automates boring or time-consuming installations and configurations on Arch Linux.
 
 Instead of searching for commands and copying them repeatedly, LazyArch does everything for you. Just select an option, and it installs what you need along with all required dependencies.
 
@@ -82,7 +82,7 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 
 ## Requirements
 
-- Arch Linux or an Arch-based distro (Manjaro, EndeavourOS, etc.)
+- Arch Linux (EndeavourOS works but is not tested; other derivatives like Manjaro or CachyOS are not supported)
 - `pacman` package manager
 - `sudo` privileges
 
@@ -217,4 +217,4 @@ curl -fsSL https://raw.githubusercontent.com/MarceloAntonio/LazyArch/refs/heads/
 ## Notes
 
 - LazyArch is designed exclusively for **Arch Linux-based systems**
-- The tool checks your distro automatically and warns if it's not Arch-based
+- The tool checks your distro and refuses to run on anything but Arch Linux (EndeavourOS asks first)
