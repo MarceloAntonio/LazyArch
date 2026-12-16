@@ -37,10 +37,16 @@ pub fn run() {
     ui::info("Installing dependencies...");
     pacman_install(&["base-devel", "git"]);
 
-    let build_dir = std::env::temp_dir().join(format!("lazyarch-{helper}"));
+    // Under $HOME, not /tmp: another user could pre-create a /tmp dir and swap the
+    // PKGBUILD before `makepkg -si` installs it as root.
+    let home = std::env::var("HOME").expect("HOME not set");
+    let build_dir = Path::new(&home).join(".cache/lazyarch").join(helper);
     let build_dir_str = build_dir.to_string_lossy();
     // A leftover dir from a failed run would make `git clone` fail.
     let _ = fs::remove_dir_all(&build_dir);
+    if let Some(parent) = build_dir.parent() {
+        fs::create_dir_all(parent).expect("Failed to create build directory");
+    }
 
     ui::info(&format!("Cloning {helper}..."));
     system::run("git", &["clone", &format!("https://aur.archlinux.org/{helper}.git"), &build_dir_str]);
