@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+- Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
+
+### Fixed
+- AUR helper is built under `~/.cache/lazyarch` instead of a fixed `/tmp` path
+- Git Setup installs openssh, so SSH key generation works on a fresh install
+- NVIDIA on linux-lts, linux-zen or linux-hardened uses nvidia-open-dkms and the kernel headers
+- Install.sh downloads to a private temp dir and verifies the release's SHA-256 checksum
+
 ## [1.1.0] - 2026-10-09
 
 ### Added
