@@ -9,14 +9,21 @@ pub fn done() -> bool {
 pub fn run() {
     let mut packages = vec!["bluez", "bluez-utils"];
 
-    let gui = Confirm::new().with_prompt("Install Blueman (GUI manager)?").default(true).interact().or_quit();
+    let gui = Confirm::with_theme(&ui::theme())
+        .with_prompt("Install Blueman (GUI manager)?")
+        .default(true)
+        .interact()
+        .or_quit();
 
     if gui {
         packages.push("blueman");
     }
 
-    let pipewire =
-        Confirm::new().with_prompt("Are you using PipeWire? (recommended)").default(true).interact().or_quit();
+    let pipewire = Confirm::with_theme(&ui::theme())
+        .with_prompt("Are you using PipeWire? (recommended)")
+        .default(true)
+        .interact()
+        .or_quit();
 
     if pipewire {
         packages.push("pipewire-pulse");

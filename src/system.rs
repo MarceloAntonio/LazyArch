@@ -79,8 +79,11 @@ fn check(cmd: &str, args: &[&str], result: io::Result<ExitStatus>) {
     log(&format!("FAILED: {error}"));
     ui::error(&error);
     println!("  Details are in {}", log_path().display());
-    let keep_going =
-        Confirm::new().with_prompt("Continue anyway? (No quits LazyArch)").default(false).interact().unwrap_or(false);
+    let keep_going = Confirm::with_theme(&ui::theme())
+        .with_prompt("Continue anyway? (No quits LazyArch)")
+        .default(false)
+        .interact()
+        .unwrap_or(false);
 
     if !keep_going {
         exit(1);

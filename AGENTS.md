@@ -20,7 +20,8 @@ Never run a feature on your own machine to test it: features install packages an
 
 - `src/menu.rs` holds `FEATURES`, the single table that generates the menu, the CLI flags, `--help` and First Setup.
 - `src/system.rs` has the helpers every feature uses: `run`, `sudo`, `pacman_install`, `is_installed`, `is_enabled`, `backup`, `write_root`, `detect_gpus`.
-- `src/features/<name>.rs`, one per feature, each with `pub fn run()` and `pub fn done() -> bool`. `done()` is a read-only check of the system that drives the ✓ in the menu. Features without state (lists, maintenance) use `|| false` in the table.
+- `src/features/<name>.rs`, one per feature, each with `pub fn run()` and `pub fn done() -> bool`. `done()` is a read-only check of the system: it greys out finished items and feeds the done/total count per category. Features without state (lists, maintenance) use `done: None` in the table and stay out of the count.
+- Every prompt uses `ui::theme()`, and every `Select`/`MultiSelect` sets `.report(false)` so the menu never piles up on screen.
 
 To add a feature: create the file (copy `ssd.rs` for a simple one, `languages.rs` for a package list, `mirrors.rs` for one that writes config), add `pub mod` to `src/features/mod.rs` in alphabetical order, add one line to `FEATURES`, then update the Features list and the `--help` block in `README.md` and add a line under `[Unreleased]` in `CHANGELOG.md`.
 

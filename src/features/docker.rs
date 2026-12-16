@@ -20,8 +20,11 @@ pub fn run() {
     // Anyone in the docker group can start a container that mounts / and get root.
     ui::warn("Being in the 'docker' group lets you run Docker without sudo, but it is root-equivalent:");
     println!("  any program you run could use Docker to take over the whole system.");
-    let group =
-        Confirm::new().with_prompt("Add yourself to the docker group anyway?").default(false).interact().or_quit();
+    let group = Confirm::with_theme(&ui::theme())
+        .with_prompt("Add yourself to the docker group anyway?")
+        .default(false)
+        .interact()
+        .or_quit();
 
     if group {
         let user = std::env::var("USER").expect("USER not set");

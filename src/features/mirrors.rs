@@ -12,7 +12,7 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
-    let auto = Confirm::new()
+    let auto = Confirm::with_theme(&ui::theme())
         .with_prompt("Refresh mirrors automatically every week?")
         .default(!is_enabled("reflector.timer"))
         .interact()

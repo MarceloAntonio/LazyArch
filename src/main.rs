@@ -33,7 +33,11 @@ fn main() {
         "arch" => {}
         "endeavouros" => {
             ui::warn("LazyArch is made for Arch Linux. EndeavourOS is not tested, use it at your own risk.");
-            let go = Confirm::new().with_prompt("Continue anyway?").default(false).interact().unwrap_or(false);
+            let go = Confirm::with_theme(&ui::theme())
+                .with_prompt("Continue anyway?")
+                .default(false)
+                .interact()
+                .unwrap_or(false);
             if !go {
                 exit(1);
             }
@@ -54,13 +58,13 @@ fn main() {
     }
 
     match arg.as_deref() {
-        None => {
-            ui::banner();
-            menu::main_menu();
-        }
+        // The menu draws the banner itself, on a clean screen.
+        None => menu::main_menu(),
         Some("--first-setup") => menu::first_setup(),
         Some(flag) => match menu::FEATURES.iter().find(|f| f.flag == flag) {
-            Some(f) => f.run_checked(),
+            Some(f) => {
+                f.run_checked();
+            }
             None => {
                 ui::error(&format!("Unknown option: {flag}"));
                 println!("Run 'lazy-arch --help' for usage.");

@@ -19,8 +19,13 @@ pub fn run() {
     };
 
     let names: Vec<&str> = EDITIONS.iter().map(|(name, _)| *name).collect();
-    let idx =
-        Select::new().with_prompt("Select a DaVinci Resolve edition").items(&names).default(0).interact().or_quit();
+    let idx = Select::with_theme(&ui::theme())
+        .report(false)
+        .with_prompt("Select a DaVinci Resolve edition")
+        .items(&names)
+        .default(0)
+        .interact()
+        .or_quit();
 
     // Resolve needs GPU compute (OpenCL/CUDA) to run at all.
     let gpus = detect_gpus();

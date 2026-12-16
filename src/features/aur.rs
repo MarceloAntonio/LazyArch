@@ -19,7 +19,13 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
-    let idx = Select::new().with_prompt("Select an AUR helper").items(&HELPERS).default(0).interact().or_quit();
+    let idx = Select::with_theme(&ui::theme())
+        .report(false)
+        .with_prompt("Select an AUR helper")
+        .items(&HELPERS)
+        .default(0)
+        .interact()
+        .or_quit();
 
     let helper = HELPERS[idx];
 

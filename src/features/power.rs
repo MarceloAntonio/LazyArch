@@ -23,7 +23,8 @@ pub fn run() {
         "TLP (advanced, more battery life, tweak in /etc/tlp.conf)",
     ];
 
-    let choice = Select::new()
+    let choice = Select::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select a power manager (they conflict, pick one)")
         .items(&options)
         .default(0)

@@ -1,4 +1,6 @@
 use colored::Colorize;
+use dialoguer::console::{Style, Term, style};
+use dialoguer::theme::ColorfulTheme;
 use dialoguer::{Confirm, MultiSelect};
 
 use crate::system::is_installed;
@@ -13,7 +15,33 @@ pub fn banner() {
                   |___/                         
 "#;
     println!("{}", art.bold().cyan());
-    println!("  {} {}\n", "v".dimmed(), crate::VERSION.dimmed());
+    println!("  {} {}", "v".dimmed(), crate::VERSION.dimmed());
+    if crate::system::dry_run() {
+        println!("  {}", "dry run: nothing will be installed or changed".bold());
+    }
+    println!();
+}
+
+/// One theme for every prompt. The highlighted item is bold with a ❯ marker,
+/// not just a colour, because terminal themes remap colours freely.
+pub fn theme() -> ColorfulTheme {
+    ColorfulTheme {
+        active_item_style: Style::new().for_stderr().bold(),
+        active_item_prefix: style("❯".to_string()).for_stderr().bold(),
+        ..ColorfulTheme::default()
+    }
+}
+
+/// How finished items show up in lists: greyed out, with a word that survives any colour scheme.
+pub fn done_label(name: &str) -> String {
+    format!("{} {}", name.dimmed(), "(done)".dimmed())
+}
+
+/// Waits for Enter, so output stays readable before the menu redraws.
+pub fn pause() {
+    print!("\n{}", "Press Enter to continue".dimmed());
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    let _ = Term::stdout().read_line();
 }
 
 pub fn success(msg: &str) {
@@ -41,7 +69,7 @@ pub fn confirm_plan(steps: &[(&str, &[&str])]) -> bool {
     for (label, items) in steps.iter().filter(|(_, items)| !items.is_empty()) {
         println!("  {:<10}{}", format!("{label}:"), items.join(", "));
     }
-    Confirm::new().with_prompt("Continue?").default(true).interact().or_quit()
+    Confirm::with_theme(&theme()).with_prompt("Continue?").default(true).interact().or_quit()
 }
 
 /// Multi-select over (name, packages). Installed entries start checked and labeled,
@@ -51,10 +79,16 @@ pub fn pick_packages(prompt: &str, items: &[(&str, &[&'static str])]) -> Vec<&'s
     let names: Vec<String> = items
         .iter()
         .zip(&installed)
-        .map(|((name, _), &inst)| if inst { format!("{name} (installed)") } else { name.to_string() })
+        .map(|((name, _), &inst)| if inst { done_label(name) } else { name.to_string() })
         .collect();
 
-    let selected = MultiSelect::new().with_prompt(prompt).items(&names).defaults(&installed).interact().or_quit();
+    let selected = MultiSelect::with_theme(&theme())
+        .report(false)
+        .with_prompt(format!("{prompt} (grey = already installed)"))
+        .items(&names)
+        .defaults(&installed)
+        .interact()
+        .or_quit();
 
     if selected.is_empty() {
         println!("Nothing selected, skipping...");

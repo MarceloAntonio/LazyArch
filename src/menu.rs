@@ -1,3 +1,5 @@
+use colored::Colorize;
+use dialoguer::console::Term;
 use dialoguer::{Confirm, MultiSelect, Select};
 
 use crate::features::*;
@@ -8,20 +10,25 @@ pub struct Feature {
     pub flag: &'static str,
     pub name: &'static str,
     pub run: fn(),
-    /// Checks the system: true if this is already installed/configured.
-    pub done: fn() -> bool,
+    /// Read-only check of the system: true if this is already installed/configured.
+    /// None for features without state (package lists, maintenance).
+    pub done: Option<fn() -> bool>,
     pub first_setup: bool,
 }
 
 impl Feature {
-    fn label(&self) -> String {
-        if (self.done)() { format!("{} ✓", self.name) } else { self.name.to_string() }
+    fn is_done(&self) -> bool {
+        self.done.is_some_and(|done| done())
     }
 
-    /// Asks before redoing something that's already done.
-    pub fn run_checked(&self) {
-        let again = !(self.done)()
-            || Confirm::new()
+    fn label(&self) -> String {
+        if self.is_done() { ui::done_label(self.name) } else { self.name.to_string() }
+    }
+
+    /// Asks before redoing something that's already done. True if it ran.
+    pub fn run_checked(&self) -> bool {
+        let again = !self.is_done()
+            || Confirm::with_theme(&ui::theme())
                 .with_prompt(format!("{} is already done. Run it again?", self.name))
                 .default(false)
                 .interact()
@@ -31,6 +38,7 @@ impl Feature {
             crate::system::log(&format!("== {}", self.name));
             (self.run)();
         }
+        again
     }
 }
 
@@ -46,28 +54,28 @@ const CATEGORIES: [&str; 5] = [BASE, HARDWARE, DESKTOP, DEV, MAINTENANCE];
 // Single source of truth: menu, CLI flags, --help and First Setup all come from here.
 #[rustfmt::skip]
 pub const FEATURES: &[Feature] = &[
-    Feature { category: BASE,        flag: "--pacman",      name: "Pacman Configuration",     run: pacman_config::run, done: pacman_config::done, first_setup: true },
-    Feature { category: BASE,        flag: "--mirrors",     name: "Update Mirrors",           run: mirrors::run,       done: mirrors::done,    first_setup: true },
-    Feature { category: BASE,        flag: "--aur",         name: "Install AUR Helper",       run: aur::run,           done: aur::done,        first_setup: true },
-    Feature { category: BASE,        flag: "--time-sync",   name: "Time Sync (NTP)",          run: time_sync::run,     done: time_sync::done,  first_setup: true },
-    Feature { category: HARDWARE,    flag: "--gaming",      name: "GPU Drivers/Gaming Setup", run: gaming::run,        done: gaming::done,     first_setup: true },
-    Feature { category: HARDWARE,    flag: "--audio",       name: "Audio (PipeWire)",         run: audio::run,         done: audio::done,      first_setup: true },
-    Feature { category: HARDWARE,    flag: "--bluetooth",   name: "Bluetooth Setup",          run: bluetooth::run,     done: bluetooth::done,  first_setup: true },
-    Feature { category: HARDWARE,    flag: "--ssd",         name: "SSD Trim Activation",      run: ssd::run,           done: ssd::done,        first_setup: true },
-    Feature { category: HARDWARE,    flag: "--printer",     name: "Printer Setup",            run: printer::run,       done: printer::done,    first_setup: false },
-    Feature { category: HARDWARE,    flag: "--power",       name: "Laptop Power Management",  run: power::run,         done: power::done,      first_setup: false },
-    Feature { category: HARDWARE,    flag: "--zram",        name: "zram (Compressed Swap)",   run: zram::run,          done: zram::done,       first_setup: true },
-    Feature { category: DESKTOP,     flag: "--fonts",       name: "Install Nerd Fonts",       run: fonts::run,         done: fonts::done,      first_setup: true },
-    Feature { category: DESKTOP,     flag: "--shell",       name: "Change Shell",             run: shell::run,         done: shell::done,      first_setup: true },
-    Feature { category: DESKTOP,     flag: "--flatpak",     name: "Flatpak + Flathub",        run: flatpak::run,       done: flatpak::done,    first_setup: false },
-    Feature { category: DESKTOP,     flag: "--apps",        name: "Common Apps",              run: apps::run,          done: || false,         first_setup: false },
-    Feature { category: DESKTOP,     flag: "--davinci",     name: "DaVinci Resolve (AUR)",    run: davinci::run,       done: davinci::done,    first_setup: false },
-    Feature { category: DEV,         flag: "--languages",   name: "Language Installer",       run: languages::run,     done: || false,         first_setup: false },
-    Feature { category: DEV,         flag: "--docker",      name: "Docker Setup",             run: docker::run,        done: docker::done,     first_setup: false },
-    Feature { category: DEV,         flag: "--git",         name: "Git Setup",                run: git::run,           done: git::done,        first_setup: true },
-    Feature { category: DEV,         flag: "--virtualization", name: "Virtualization (QEMU/KVM)", run: virtualization::run, done: virtualization::done, first_setup: false },
-    Feature { category: MAINTENANCE, flag: "--update",      name: "System Update",            run: update::run,        done: || false,         first_setup: false },
-    Feature { category: MAINTENANCE, flag: "--maintenance", name: "System Maintenance",       run: maintenance::run,   done: || false,         first_setup: false },
+    Feature { category: BASE,        flag: "--pacman",      name: "Pacman Configuration",     run: pacman_config::run, done: Some(pacman_config::done),  first_setup: true },
+    Feature { category: BASE,        flag: "--mirrors",     name: "Update Mirrors",           run: mirrors::run,       done: Some(mirrors::done),        first_setup: true },
+    Feature { category: BASE,        flag: "--aur",         name: "Install AUR Helper",       run: aur::run,           done: Some(aur::done),            first_setup: true },
+    Feature { category: BASE,        flag: "--time-sync",   name: "Time Sync (NTP)",          run: time_sync::run,     done: Some(time_sync::done),      first_setup: true },
+    Feature { category: HARDWARE,    flag: "--gaming",      name: "GPU Drivers/Gaming Setup", run: gaming::run,        done: Some(gaming::done),         first_setup: true },
+    Feature { category: HARDWARE,    flag: "--audio",       name: "Audio (PipeWire)",         run: audio::run,         done: Some(audio::done),          first_setup: true },
+    Feature { category: HARDWARE,    flag: "--bluetooth",   name: "Bluetooth Setup",          run: bluetooth::run,     done: Some(bluetooth::done),      first_setup: true },
+    Feature { category: HARDWARE,    flag: "--ssd",         name: "SSD Trim Activation",      run: ssd::run,           done: Some(ssd::done),            first_setup: true },
+    Feature { category: HARDWARE,    flag: "--printer",     name: "Printer Setup",            run: printer::run,       done: Some(printer::done),        first_setup: false },
+    Feature { category: HARDWARE,    flag: "--power",       name: "Laptop Power Management",  run: power::run,         done: Some(power::done),          first_setup: false },
+    Feature { category: HARDWARE,    flag: "--zram",        name: "zram (Compressed Swap)",   run: zram::run,          done: Some(zram::done),           first_setup: true },
+    Feature { category: DESKTOP,     flag: "--fonts",       name: "Install Nerd Fonts",       run: fonts::run,         done: Some(fonts::done),          first_setup: true },
+    Feature { category: DESKTOP,     flag: "--shell",       name: "Change Shell",             run: shell::run,         done: Some(shell::done),          first_setup: true },
+    Feature { category: DESKTOP,     flag: "--flatpak",     name: "Flatpak + Flathub",        run: flatpak::run,       done: Some(flatpak::done),        first_setup: false },
+    Feature { category: DESKTOP,     flag: "--apps",        name: "Common Apps",              run: apps::run,          done: None,                       first_setup: false },
+    Feature { category: DESKTOP,     flag: "--davinci",     name: "DaVinci Resolve (AUR)",    run: davinci::run,       done: Some(davinci::done),        first_setup: false },
+    Feature { category: DEV,         flag: "--languages",   name: "Language Installer",       run: languages::run,     done: None,                       first_setup: false },
+    Feature { category: DEV,         flag: "--docker",      name: "Docker Setup",             run: docker::run,        done: Some(docker::done),         first_setup: false },
+    Feature { category: DEV,         flag: "--git",         name: "Git Setup",                run: git::run,           done: Some(git::done),            first_setup: true },
+    Feature { category: DEV,         flag: "--virtualization", name: "Virtualization (QEMU/KVM)", run: virtualization::run, done: Some(virtualization::done), first_setup: false },
+    Feature { category: MAINTENANCE, flag: "--update",      name: "System Update",            run: update::run,        done: None,                       first_setup: false },
+    Feature { category: MAINTENANCE, flag: "--maintenance", name: "System Maintenance",       run: maintenance::run,   done: None,                       first_setup: false },
 ];
 
 pub fn print_help() {
@@ -90,10 +98,11 @@ pub fn first_setup() {
     let steps: Vec<&Feature> = FEATURES.iter().filter(|f| f.first_setup).collect();
     let names: Vec<String> = steps.iter().map(|f| f.label()).collect();
     // Already done steps start unchecked, tick them to run again.
-    let pending: Vec<bool> = steps.iter().map(|f| !(f.done)()).collect();
+    let pending: Vec<bool> = steps.iter().map(|f| !f.is_done()).collect();
 
-    let selected = MultiSelect::new()
-        .with_prompt("Select what to run in First Setup (✓ = already done)")
+    let selected = MultiSelect::with_theme(&ui::theme())
+        .with_prompt("Select what to run in First Setup (grey = already done)")
+        .report(false)
         .items(&names)
         .defaults(&pending)
         .interact()
@@ -118,17 +127,45 @@ pub fn first_setup() {
     ui::success("First Setup complete! Reboot to apply all changes.");
 }
 
+/// "done/total" for a category, counting only features with a real check.
+fn progress(category: &str) -> String {
+    let checked: Vec<&Feature> = FEATURES.iter().filter(|f| f.category == category && f.done.is_some()).collect();
+    if checked.is_empty() {
+        return String::new();
+    }
+    format!("{}/{}", checked.iter().filter(|f| f.is_done()).count(), checked.len())
+}
+
+/// Clears the screen and draws the banner, so menus never pile up.
+fn redraw() {
+    let _ = Term::stdout().clear_screen();
+    ui::banner();
+}
+
 pub fn main_menu() {
-    let mut items = vec!["First Setup"];
-    items.extend(CATEGORIES);
-    items.push("Exit");
+    let width = CATEGORIES.iter().map(|c| c.len()).max().unwrap_or(0);
 
     loop {
-        let selection = Select::new().with_prompt("\nSelect an option").items(&items).default(0).interact().or_quit();
+        redraw();
+        // Rebuilt every loop so the counts reflect what was just done.
+        let mut items = vec!["First Setup".to_string()];
+        items.extend(CATEGORIES.iter().map(|c| format!("{c:<width$}  {}", progress(c).dimmed())));
+        items.push("Exit".to_string());
+
+        let selection = Select::with_theme(&ui::theme())
+            .with_prompt("Select an option (Esc quits)")
+            .items(&items)
+            .default(0)
+            .report(false)
+            .interact_opt()
+            .or_quit();
 
         match selection {
-            0 => first_setup(),
-            i if i <= CATEGORIES.len() => category_menu(CATEGORIES[i - 1]),
+            Some(0) => {
+                first_setup();
+                ui::pause();
+            }
+            Some(i) if i <= CATEGORIES.len() => category_menu(CATEGORIES[i - 1]),
             _ => return,
         }
     }
@@ -136,18 +173,25 @@ pub fn main_menu() {
 
 fn category_menu(category: &str) {
     let features: Vec<&Feature> = FEATURES.iter().filter(|f| f.category == category).collect();
+    let mut cursor = 0;
 
     loop {
-        // Rebuilt every loop so ✓ reflects what was just done.
-        let mut items: Vec<String> = features.iter().map(|f| f.label()).collect();
-        items.push("Back".to_string());
+        redraw();
+        let items: Vec<String> = features.iter().map(|f| f.label()).collect();
 
-        let selection =
-            Select::new().with_prompt(format!("\n{category}")).items(&items).default(0).interact().or_quit();
+        let selection = Select::with_theme(&ui::theme())
+            .with_prompt(format!("{category} (Esc goes back)"))
+            .items(&items)
+            .default(cursor)
+            .report(false)
+            .interact_opt()
+            .or_quit();
 
-        match features.get(selection) {
-            Some(f) => f.run_checked(),
-            None => return,
+        let Some(idx) = selection else { return };
+        cursor = idx;
+        if features[idx].run_checked() {
+            // Keep the feature's output on screen until the user has read it.
+            ui::pause();
         }
     }
 }

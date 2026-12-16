@@ -70,7 +70,8 @@ pub fn run() {
         "Clean Pacman Cache Weekly (automatic)",
     ];
 
-    let selected = MultiSelect::new()
+    let selected = MultiSelect::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select maintenance tasks to run")
         .items(&options)
         .defaults(&[true, true, true, true, !is_enabled("paccache.timer")])

@@ -24,14 +24,20 @@ pub fn run() {
     let mut names: Vec<&str> = shells.iter().map(|(name, _, _)| *name).collect();
     names.push("Back");
 
-    let idx = Select::new().with_prompt("Select a shell").items(&names).default(0).interact().or_quit();
+    let idx = Select::with_theme(&ui::theme())
+        .report(false)
+        .with_prompt("Select a shell")
+        .items(&names)
+        .default(0)
+        .interact()
+        .or_quit();
 
     let Some((name, packages, path)) = shells.get(idx) else {
         return;
     };
 
     let pretty = matches!(*name, "Bash" | "Zsh" | "Fish")
-        && Confirm::new()
+        && Confirm::with_theme(&ui::theme())
             .with_prompt("Make it pretty? (Starship prompt, plus suggestions and highlighting for Zsh)")
             .default(true)
             .interact()

@@ -12,6 +12,7 @@
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
+- Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 
@@ -49,6 +50,7 @@
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
+- Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Failed commands are now reported and LazyArch asks whether to continue (they used to be ignored)
 - pacman shows what it will install and asks for confirmation (no more `--noconfirm`)
@@ -65,6 +67,7 @@
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
+- Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 

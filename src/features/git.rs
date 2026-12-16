@@ -9,8 +9,8 @@ pub fn done() -> bool {
 pub fn run() {
     ui::info("Git Configuration\n");
 
-    let name: String = Input::new().with_prompt("Git user name").interact_text().or_quit();
-    let email: String = Input::new().with_prompt("Git user email").interact_text().or_quit();
+    let name: String = Input::with_theme(&ui::theme()).with_prompt("Git user name").interact_text().or_quit();
+    let email: String = Input::with_theme(&ui::theme()).with_prompt("Git user email").interact_text().or_quit();
 
     if !ui::confirm_plan(&[
         ("Install", &["git", "openssh"]),
@@ -26,7 +26,8 @@ pub fn run() {
 
     ui::success("Git configured!");
 
-    let gen_ssh = Confirm::new().with_prompt("Generate SSH key? (ed25519)").default(true).interact().or_quit();
+    let gen_ssh =
+        Confirm::with_theme(&ui::theme()).with_prompt("Generate SSH key? (ed25519)").default(true).interact().or_quit();
 
     if gen_ssh {
         let home = std::env::var("HOME").expect("HOME not set");

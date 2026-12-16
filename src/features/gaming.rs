@@ -98,7 +98,8 @@ pub fn run() {
 
     let names: Vec<&str> = EXTRAS.iter().map(|(name, _)| *name).collect();
 
-    let selected = MultiSelect::new()
+    let selected = MultiSelect::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select what you want to install")
         .items(&names)
         .defaults(&[true; 4])
