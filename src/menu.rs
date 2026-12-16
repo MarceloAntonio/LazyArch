@@ -28,6 +28,7 @@ impl Feature {
                 .unwrap();
 
         if again {
+            crate::system::log(&format!("== {}", self.name));
             (self.run)();
         }
     }
@@ -109,6 +110,7 @@ pub fn first_setup() {
         println!("\n=============================");
         ui::info(steps[idx].name);
         println!("=============================\n");
+        crate::system::log(&format!("== {}", steps[idx].name));
         (steps[idx].run)();
     }
 

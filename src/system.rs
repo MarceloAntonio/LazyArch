@@ -1,6 +1,6 @@
 use std::fs;
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio, exit};
 
 use dialoguer::Confirm;
@@ -16,19 +16,53 @@ fn os_id(os_release: &str) -> String {
     os_release.lines().find_map(|l| l.strip_prefix("ID=")).unwrap_or("").trim_matches('"').to_lowercase()
 }
 
+pub fn log_path() -> PathBuf {
+    let home = std::env::var("HOME").unwrap_or_default();
+    Path::new(&home).join(".cache/lazyarch/lazyarch.log")
+}
+
+/// Keeps the previous run as lazyarch.log.1 and starts a new log with what a bug report needs.
+pub fn start_log() {
+    let path = log_path();
+    if let Some(dir) = path.parent() {
+        let _ = fs::create_dir_all(dir);
+    }
+    let _ = fs::rename(&path, path.with_extension("log.1"));
+
+    let date = Command::new("date").arg("-Is").output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    let kernel = fs::read_to_string("/proc/sys/kernel/osrelease").unwrap_or_default();
+    log(&format!(
+        "lazy-arch {} on {}, kernel {}, {}",
+        crate::VERSION,
+        distro(),
+        kernel.trim(),
+        date.unwrap_or_default().trim()
+    ));
+}
+
+/// Appends one line to the log. A log that can't be written never stops the program.
+pub fn log(line: &str) {
+    if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(log_path()) {
+        let _ = writeln!(file, "{line}");
+    }
+}
+
 /// Runs a command. On failure, asks whether to keep going and quits if not.
 pub fn run(cmd: &str, args: &[&str]) {
     check(cmd, args, Command::new(cmd).args(args).status());
 }
 
 fn check(cmd: &str, args: &[&str], result: io::Result<ExitStatus>) {
+    let command = format!("{cmd} {}", args.join(" "));
     let error = match result {
-        Ok(status) if status.success() => return,
-        Ok(status) => format!("`{cmd} {}` failed ({status})", args.join(" ")),
+        Ok(status) if status.success() => return log(&format!("ok: {command}")),
+        Ok(status) => format!("`{command}` failed ({status})"),
         Err(e) => format!("Could not run `{cmd}`: {e}"),
     };
 
+    log(&format!("FAILED: {error}"));
     ui::error(&error);
+    println!("  Details are in {}", log_path().display());
     let keep_going =
         Confirm::new().with_prompt("Continue anyway? (No quits LazyArch)").default(false).interact().unwrap_or(false);
 

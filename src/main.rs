@@ -41,6 +41,8 @@ fn main() {
         exit(1);
     }
 
+    system::start_log();
+
     match arg.as_deref() {
         None => {
             ui::banner();

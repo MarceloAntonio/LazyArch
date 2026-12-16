@@ -5,6 +5,9 @@
 ### Removed
 - Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
 
+### Added
+- A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
+
 ### Changed
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
@@ -32,6 +35,9 @@
 - First Setup starts with already done steps unchecked
 - Fonts and Languages pre-select what's already installed
 
+### Added
+- A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
+
 ### Changed
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Failed commands are now reported and LazyArch asks whether to continue (they used to be ignored)
@@ -41,6 +47,9 @@
 - GPU: drivers are installed for every detected GPU (hybrid laptops), NVIDIA uses `nvidia-open`
 - `/etc/pacman.conf` is backed up to `/etc/pacman.conf.bak` before the first edit
 - Arch/root checks also apply to CLI flags
+
+### Added
+- A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
 ### Changed
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
