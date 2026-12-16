@@ -8,6 +8,13 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[
+        ("Edit", &[PATH]),
+        ("Turn on", &["colors", "parallel downloads", "progress bar", "ILoveCandy"]),
+    ]) {
+        return;
+    }
+
     backup(PATH);
 
     ui::info("Enabling colors, parallel downloads and progress bar...");

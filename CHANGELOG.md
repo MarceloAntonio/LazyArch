@@ -6,6 +6,7 @@
 - Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
 
 ### Added
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
 - `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
@@ -26,6 +27,7 @@
 ## [1.1.0] - 2026-10-09
 
 ### Added
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
 - `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - Menu grouped into category submenus
 - Audio (PipeWire), Time Sync (NTP), Printer (CUPS), Flatpak + Flathub, Common Apps
@@ -39,6 +41,7 @@
 - Fonts and Languages pre-select what's already installed
 
 ### Added
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
 - `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
@@ -53,6 +56,7 @@
 - Arch/root checks also apply to CLI flags
 
 ### Added
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
 - `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
 
@@ -74,6 +78,7 @@
 ## [1.0.0]
 
 ### Added
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
 - `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - Pacman configuration (colors, parallel downloads, ILoveCandy)
 - Mirror optimization via reflector

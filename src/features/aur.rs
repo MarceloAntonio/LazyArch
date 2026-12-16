@@ -24,7 +24,12 @@ pub fn run() {
     let helper = HELPERS[idx];
 
     if is_installed(helper) {
-        ui::success(&format!("{helper} already installed, skipping..."));
+        ui::info(&format!("{helper} already installed, skipping..."));
+        return;
+    }
+
+    let build = format!("{helper} from aur.archlinux.org (makepkg, then installs it with pacman)");
+    if !ui::confirm_plan(&[("Install", &["base-devel", "git"]), ("Build", &[&build])]) {
         return;
     }
 

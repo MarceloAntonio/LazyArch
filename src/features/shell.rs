@@ -30,26 +30,37 @@ pub fn run() {
         return;
     };
 
-    pacman_install(packages);
-    ui::info(&format!("Switching to {name}..."));
-    system::run("chsh", &["-s", path]);
-    ui::success("Shell changed! Restart or log back in to apply.");
-
-    if matches!(*name, "Bash" | "Zsh" | "Fish") {
-        let pretty = Confirm::new()
+    let pretty = matches!(*name, "Bash" | "Zsh" | "Fish")
+        && Confirm::new()
             .with_prompt("Make it pretty? (Starship prompt, plus suggestions and highlighting for Zsh)")
             .default(true)
             .interact()
             .or_quit();
 
-        if pretty {
-            prettify(name);
-        }
+    let home = std::env::var("HOME").expect("HOME not set");
+    let (extras, rc, lines) = if pretty { prompt_setup(name) } else { (&[][..], "", &[][..]) };
+    let rc = Path::new(&home).join(rc);
+    let rc_text = rc.display().to_string();
+    let install = [*packages, extras].concat();
+    let change = format!("your login shell to {path}");
+    let edit: &[&str] = if pretty { &[&rc_text] } else { &[] };
+    if !ui::confirm_plan(&[("Install", &install), ("Change", &[&change]), ("Edit", edit)]) {
+        return;
+    }
+
+    pacman_install(&install);
+    ui::info(&format!("Switching to {name}..."));
+    system::run("chsh", &["-s", path]);
+    ui::success("Shell changed! Restart or log back in to apply.");
+
+    if pretty {
+        add_prompt_lines(&rc, lines);
     }
 }
 
-fn prettify(shell: &str) {
-    let (packages, rc, lines): (&[&str], &str, &[&str]) = match shell {
+/// Packages, rc file (relative to $HOME) and lines for Starship and the Zsh plugins.
+fn prompt_setup(shell: &str) -> (&'static [&'static str], &'static str, &'static [&'static str]) {
+    match shell {
         "Zsh" => (
             &["starship", "zsh-autosuggestions", "zsh-syntax-highlighting"],
             ".zshrc",
@@ -63,13 +74,11 @@ fn prettify(shell: &str) {
         // Fish has suggestions and highlighting built in.
         "Fish" => (&["starship"], ".config/fish/config.fish", &["starship init fish | source"]),
         _ => (&["starship"], ".bashrc", &["eval \"$(starship init bash)\""]),
-    };
+    }
+}
 
-    pacman_install(packages);
-
-    let home = std::env::var("HOME").expect("HOME not set");
-    let rc = Path::new(&home).join(rc);
-    let content = append_missing(fs::read_to_string(&rc).unwrap_or_default(), lines);
+fn add_prompt_lines(rc: &Path, lines: &[&str]) {
+    let content = append_missing(fs::read_to_string(rc).unwrap_or_default(), lines);
 
     if system::dry_run() {
         return println!("[dry-run] would add to {}: {}", rc.display(), lines.join(" | "));
@@ -77,7 +86,7 @@ fn prettify(shell: &str) {
     if let Some(dir) = rc.parent() {
         fs::create_dir_all(dir).expect("Failed to create config directory");
     }
-    fs::write(&rc, content).expect("Failed to write shell config");
+    fs::write(rc, content).expect("Failed to write shell config");
 
     ui::success(&format!("Updated {}", rc.display()));
     println!("  Tip: Starship icons need a Nerd Font (Desktop > Install Nerd Fonts) set in your terminal.");

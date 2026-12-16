@@ -7,6 +7,13 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[
+        ("Install", &["docker", "docker-compose", "docker-buildx"]),
+        ("Enable", &["docker.service"]),
+    ]) {
+        return;
+    }
+
     pacman_install(&["docker", "docker-compose", "docker-buildx"]);
     sudo(&["systemctl", "enable", "--now", "docker"]);
 

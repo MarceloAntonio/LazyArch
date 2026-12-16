@@ -9,6 +9,14 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[
+        ("Install", &["zram-generator"]),
+        ("Write", &[CONF]),
+        ("Start", &["compressed swap in RAM (half your RAM, up to 8 GB)"]),
+    ]) {
+        return;
+    }
+
     pacman_install(&["zram-generator"]);
 
     ui::info("Configuring compressed swap in RAM (half your RAM, up to 8 GB)...");

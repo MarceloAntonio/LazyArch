@@ -24,7 +24,7 @@ pub fn done() -> bool {
 
 fn enable_multilib() {
     if multilib_enabled() {
-        ui::success("Multilib already enabled, skipping...");
+        ui::info("Multilib already enabled, skipping...");
         return;
     }
 
@@ -94,8 +94,6 @@ fn gpu_drivers() -> Vec<&'static str> {
 pub fn run() {
     println!("\n🎮 Gaming Setup\n");
 
-    // Multilib first: the lib32-* driver packages live there.
-    enable_multilib();
     let mut packages = gpu_drivers();
 
     let names: Vec<&str> = EXTRAS.iter().map(|(name, _)| *name).collect();
@@ -116,6 +114,15 @@ pub fn run() {
         return;
     }
 
+    let multilib: &[&str] =
+        if multilib_enabled() { &[] } else { &["/etc/pacman.conf (turn on multilib for 32-bit games)"] };
+    let upgrade: &[&str] = if multilib_enabled() { &[] } else { &["full system upgrade (pacman -Syu)"] };
+    if !ui::confirm_plan(&[("Edit", multilib), ("Run", upgrade), ("Install", &packages)]) {
+        return;
+    }
+
+    // Multilib first: the lib32-* driver packages live there.
+    enable_multilib();
     pacman_install(&packages);
     ui::success("Gaming setup complete!");
 

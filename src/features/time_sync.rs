@@ -10,6 +10,10 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[("Enable", &["automatic time sync (NTP)"])]) {
+        return;
+    }
+
     ui::info("Enabling automatic time sync (NTP)...");
     sudo(&["timedatectl", "set-ntp", "true"]);
 

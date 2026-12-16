@@ -9,13 +9,19 @@ pub fn done() -> bool {
 pub fn run() {
     ui::info("Git Configuration\n");
 
+    let name: String = Input::new().with_prompt("Git user name").interact_text().or_quit();
+    let email: String = Input::new().with_prompt("Git user email").interact_text().or_quit();
+
+    if !ui::confirm_plan(&[
+        ("Install", &["git", "openssh"]),
+        ("Set", &["your global git name and email (~/.gitconfig)"]),
+    ]) {
+        return;
+    }
+
     // ssh-keygen comes from openssh, which is not in the base install.
     pacman_install(&["git", "openssh"]);
-
-    let name: String = Input::new().with_prompt("Git user name").interact_text().or_quit();
     system::run("git", &["config", "--global", "user.name", &name]);
-
-    let email: String = Input::new().with_prompt("Git user email").interact_text().or_quit();
     system::run("git", &["config", "--global", "user.email", &email]);
 
     ui::success("Git configured!");

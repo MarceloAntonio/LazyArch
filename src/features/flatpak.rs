@@ -10,6 +10,10 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[("Install", &["flatpak"]), ("Add", &["Flathub app store (flathub.org)"])]) {
+        return;
+    }
+
     pacman_install(&["flatpak"]);
 
     ui::info("Adding Flathub...");

@@ -30,6 +30,13 @@ pub fn run() {
         .interact()
         .or_quit();
 
+    let (package, unit) =
+        if choice == 0 { ("power-profiles-daemon", "power-profiles-daemon.service") } else { ("tlp", "tlp.service") };
+    let mask: &[&str] = if choice == 0 { &[] } else { &["systemd-rfkill.service", "systemd-rfkill.socket"] };
+    if !ui::confirm_plan(&[("Install", &[package]), ("Enable", &[unit]), ("Mask", mask)]) {
+        return;
+    }
+
     if choice == 0 {
         pacman_install(&["power-profiles-daemon"]);
         sudo(&["systemctl", "enable", "--now", "power-profiles-daemon.service"]);

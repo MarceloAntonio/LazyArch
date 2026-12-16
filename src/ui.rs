@@ -1,5 +1,5 @@
 use colored::Colorize;
-use dialoguer::MultiSelect;
+use dialoguer::{Confirm, MultiSelect};
 
 use crate::system::is_installed;
 
@@ -33,6 +33,15 @@ pub fn warn(msg: &str) {
 
 pub fn error(msg: &str) {
     eprintln!("{} {}", "✗".red().bold(), msg);
+}
+
+/// Shows what a feature is about to do and asks before doing it. Empty rows are skipped.
+pub fn confirm_plan(steps: &[(&str, &[&str])]) -> bool {
+    println!("\n{}", "This will:".bold());
+    for (label, items) in steps.iter().filter(|(_, items)| !items.is_empty()) {
+        println!("  {:<10}{}", format!("{label}:"), items.join(", "));
+    }
+    Confirm::new().with_prompt("Continue?").default(true).interact().or_quit()
 }
 
 /// Multi-select over (name, packages). Installed entries start checked and labeled,

@@ -1,7 +1,7 @@
 use crate::features::aur;
 use crate::system::{self, detect_gpus, is_installed, pacman_install};
 use crate::ui::{self, OrQuit};
-use dialoguer::{Confirm, Select};
+use dialoguer::Select;
 
 const EDITIONS: [(&str, &str); 2] =
     [("Free", "davinci-resolve"), ("Studio (needs a paid license)", "davinci-resolve-studio")];
@@ -22,15 +22,6 @@ pub fn run() {
     let idx =
         Select::new().with_prompt("Select a DaVinci Resolve edition").items(&names).default(0).interact().or_quit();
 
-    let go = Confirm::new()
-        .with_prompt("It downloads ~3 GB and needs ~12 GB free while building (more for Studio). Continue?")
-        .default(true)
-        .interact()
-        .or_quit();
-    if !go {
-        return;
-    }
-
     // Resolve needs GPU compute (OpenCL/CUDA) to run at all.
     let gpus = detect_gpus();
     let mut compute = vec![];
@@ -43,13 +34,19 @@ pub fn run() {
     if gpus.intel {
         compute.push("intel-compute-runtime");
     }
+    let package = EDITIONS[idx].1;
+    let build = format!("{package} from the AUR with {helper} (~3 GB download, ~12 GB free while building)");
+    if !ui::confirm_plan(&[("Install", &compute), ("Build", &[&build])]) {
+        return;
+    }
+
     if !compute.is_empty() {
         ui::info("Installing GPU compute support...");
         pacman_install(&compute);
     }
 
-    ui::info(&format!("Building {} with {helper} (this takes a while)...", EDITIONS[idx].1));
-    system::run(helper, &["-S", EDITIONS[idx].1]);
+    ui::info(&format!("Building {package} with {helper} (this takes a while)..."));
+    system::run(helper, &["-S", package]);
 
     ui::success("DaVinci Resolve installed! Open it from your app menu.");
 }

@@ -22,6 +22,10 @@ pub fn run() {
         packages.push("pipewire-pulse");
     }
 
+    if !ui::confirm_plan(&[("Install", &packages), ("Enable", &["bluetooth.service"])]) {
+        return;
+    }
+
     pacman_install(&packages);
     sudo(&["systemctl", "enable", "--now", "bluetooth"]);
 
