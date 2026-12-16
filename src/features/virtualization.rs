@@ -13,8 +13,8 @@ pub fn run() {
         return;
     }
 
-    ui::info("Installing QEMU/KVM + virt-manager (if pacman asks to replace iptables, say yes)...");
-    pacman_install(&["qemu-desktop", "libvirt", "virt-manager", "dnsmasq", "iptables-nft", "edk2-ovmf", "swtpm"]);
+    ui::info("Installing QEMU/KVM + virt-manager...");
+    pacman_install(&["qemu-desktop", "libvirt", "virt-manager", "dnsmasq", "iptables", "edk2-ovmf", "swtpm"]);
     sudo(&["systemctl", "enable", "--now", "libvirtd.service"]);
 
     let user = std::env::var("USER").expect("USER not set");
