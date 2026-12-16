@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>LazyArch</title>
+  <path fill="#1793D1" stroke="#1793D1" stroke-width="12" stroke-linejoin="round"
+        d="M96 30 Q126 120 178 224 L134 224 A36 70 0 0 0 62 224 L18 224 Q66 120 96 30 Z"/>
+  <g fill="none" stroke="#1793D1" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="7"  d="M168 136 h18 l-18 18 h18"/>
+    <path stroke-width="9"  d="M196 94 h24 l-24 24 h24"/>
+    <path stroke-width="11" d="M224 40 h28 l-28 28 h28"/>
+  </g>
+</svg>

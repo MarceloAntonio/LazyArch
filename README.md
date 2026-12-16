@@ -7,7 +7,7 @@
 ![Rust](https://img.shields.io/badge/built%20with-rust-orange)
 
 <p align="center">
-  <img src="assets/logo.png" alt="LazyArch Logo" width="200"/>
+  <img src="assets/logo.svg" alt="LazyArch logo" width="200"/>
 </p>
 
 ---
