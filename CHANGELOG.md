@@ -5,6 +5,9 @@
 ### Removed
 - Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
 
+### Changed
+- Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
+
 ### Fixed
 - AUR helper is built under `~/.cache/lazyarch` instead of a fixed `/tmp` path
 - Git Setup installs openssh, so SSH key generation works on a fresh install
@@ -33,6 +36,9 @@
 - GPU: drivers are installed for every detected GPU (hybrid laptops), NVIDIA uses `nvidia-open`
 - `/etc/pacman.conf` is backed up to `/etc/pacman.conf.bak` before the first edit
 - Arch/root checks also apply to CLI flags
+
+### Changed
+- Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
 
 ### Fixed
 - Multilib is enabled before installing lib32 drivers
