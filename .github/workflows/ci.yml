@@ -39,9 +39,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Only downloads the package databases for `pacman -Si`, nothing is installed.
+      # Gaming Setup enables multilib (lib32-*, steam), the container doesn't.
+      # -Sy only downloads the package databases for `pacman -Si`, nothing is installed.
       - name: Sync package databases
-        run: pacman -Sy
+        run: |
+          printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
+          pacman -Sy
 
       - name: Check package names
         run: .github/check-packages.sh
