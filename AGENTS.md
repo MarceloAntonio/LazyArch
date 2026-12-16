@@ -21,6 +21,7 @@ Never run a feature on your own machine to test it: features install packages an
 - `src/menu.rs` holds `FEATURES`, the single table that generates the menu, the CLI flags, `--help` and First Setup.
 - `src/system.rs` has the helpers every feature uses: `run`, `sudo`, `pacman_install`, `is_installed`, `is_enabled`, `backup`, `write_root`, `detect_gpus`.
 - `src/features/<name>.rs`, one per feature, each with `pub fn run()` and `pub fn done() -> bool`. `done()` is a read-only check of the system: it greys out finished items and feeds the done/total count per category. Features without state (lists, maintenance) use `done: None` in the table and stay out of the count.
+- `docs/` is the website (GitHub Pages, static, no build step). Its feature list lives in `docs/assets/features.js`: update it when a feature's packages or commands change.
 - Every prompt uses `ui::theme()`, and every `Select`/`MultiSelect` sets `.report(false)` so the menu never piles up on screen.
 
 To add a feature: create the file (copy `ssd.rs` for a simple one, `languages.rs` for a package list, `mirrors.rs` for one that writes config), add `pub mod` to `src/features/mod.rs` in alphabetical order, add one line to `FEATURES`, then update the Features list and the `--help` block in `README.md` and add a line under `[Unreleased]` in `CHANGELOG.md`.
@@ -49,7 +50,7 @@ These are decisions already made. Don't reverse them unless the maintainer asks.
 
 **Code**
 - Keep it small: option lists are `const` tables `[(name, &[packages])]`, marked `#[rustfmt::skip]` to stay aligned. Reuse the helpers in `system.rs` and `ui.rs` before writing new ones.
-- No new crates unless std, `dialoguer` and `colored` really can't do it.
+- No new crates unless std, `dialoguer`, `colored` and `libc` really can't do it.
 - Logic that can break quietly (parsing, escaping, generated files, package selection) gets one small `#[cfg(test)]` test. See `menu.rs`, `shell.rs`, `gaming.rs`.
 - Comments explain why, not what.
 
