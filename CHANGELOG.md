@@ -2,19 +2,20 @@
 
 ## [Unreleased]
 
-### Removed
-- Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
-
 ### Added
 - Bug report template that asks for the distro, version and log
 - Before acting, each feature lists what it will install, enable or edit and asks to continue
 - `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
+- Project website at marceloantonio.github.io/LazyArch, and a new logo
 
 ### Changed
 - Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
 - Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
+
+### Removed
+- Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
 
 ### Fixed
 - Ctrl+C or a closed terminal quits cleanly ("Cancelled.") instead of panicking or leaving the cursor hidden
