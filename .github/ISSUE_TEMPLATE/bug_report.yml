@@ -1,0 +1,44 @@
+name: Bug report
+description: Something failed or did the wrong thing
+labels: [bug]
+body:
+  - type: dropdown
+    id: distro
+    attributes:
+      label: Distro
+      options:
+        - Arch Linux
+        - EndeavourOS
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LazyArch version
+      description: Output of `lazy-arch --version`
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Feature
+      description: Which option you ran, e.g. "GPU Drivers/Gaming Setup" or `--gaming`
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Paste the contents of `~/.cache/lazyarch/lazyarch.log` (the run before that one is in `lazyarch.log.1`).
+        Check it first: it lists the commands LazyArch ran, which can include your git name and email.
+      render: text
+    validations:
+      required: true
