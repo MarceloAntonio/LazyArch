@@ -35,6 +35,25 @@ fn enable_multilib() {
     ui::success("Multilib enabled!");
 }
 
+/// Kernels from the official repos and their headers package.
+const KERNELS: [(&str, &str); 4] = [
+    ("linux", "linux-headers"),
+    ("linux-lts", "linux-lts-headers"),
+    ("linux-zen", "linux-zen-headers"),
+    ("linux-hardened", "linux-hardened-headers"),
+];
+
+/// nvidia-open is built for the stock `linux` kernel only. Any other kernel needs
+/// the DKMS module, which compiles against the headers of every installed kernel.
+fn nvidia_module(installed: &[&str]) -> Vec<&'static str> {
+    if installed == ["linux"] {
+        return vec!["nvidia-open"];
+    }
+    let mut packages = vec!["nvidia-open-dkms"];
+    packages.extend(KERNELS.iter().filter(|(k, _)| installed.contains(k)).map(|(_, headers)| *headers));
+    packages
+}
+
 /// Driver packages for every GPU found, so hybrid laptops get both.
 fn gpu_drivers() -> Vec<&'static str> {
     ui::info("Detecting GPU...");
@@ -51,9 +70,11 @@ fn gpu_drivers() -> Vec<&'static str> {
     }
     if gpus.nvidia {
         println!("  🟢 NVIDIA GPU detected");
-        // ponytail: nvidia-open covers Turing (GTX 16xx/RTX 20xx) and newer on the stock kernel;
-        // add nvidia-open-dkms for linux-lts/zen and AUR legacy drivers for older cards if users ask.
-        packages.extend(["nvidia-open", "nvidia-utils", "nvidia-settings", "lib32-nvidia-utils"]);
+        // ponytail: nvidia-open covers Turing (GTX 16xx/RTX 20xx) and newer;
+        // add AUR legacy drivers for older cards if users ask.
+        let installed: Vec<&str> = KERNELS.iter().map(|(k, _)| *k).filter(|k| is_installed(&[k])).collect();
+        packages.extend(nvidia_module(&installed));
+        packages.extend(["nvidia-utils", "nvidia-settings", "lib32-nvidia-utils"]);
     }
 
     if packages.is_empty() {
@@ -95,5 +116,17 @@ pub fn run() {
 
     if selected.contains(&0) {
         println!("  Tip: Enable Proton in Steam > Settings > Compatibility.");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::nvidia_module;
+
+    #[test]
+    fn nvidia_module_matches_kernels() {
+        assert_eq!(nvidia_module(&["linux"]), ["nvidia-open"]);
+        assert_eq!(nvidia_module(&["linux-lts"]), ["nvidia-open-dkms", "linux-lts-headers"]);
+        assert_eq!(nvidia_module(&["linux", "linux-zen"]), ["nvidia-open-dkms", "linux-headers", "linux-zen-headers"]);
     }
 }
