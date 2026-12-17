@@ -32,6 +32,7 @@ pub fn run() {
     pacman_install(&["reflector"]);
 
     ui::info("Finding the fastest up-to-date mirrors...");
+    backup(MIRRORLIST);
     sudo(&[&["reflector"], REFLECTOR_ARGS.as_slice(), &["--save", MIRRORLIST]].concat());
 
     if auto {
