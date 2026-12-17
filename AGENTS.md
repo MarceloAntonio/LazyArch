@@ -64,3 +64,10 @@ These are decisions already made. Don't reverse them unless the maintainer asks.
 - `main` is the only long-lived branch. PRs target `main` and need a green CI.
 - Removing or renaming a CLI flag breaks users' scripts: that needs a major version.
 - Release: bump `version` in `Cargo.toml`, rename `[Unreleased]` in `CHANGELOG.md` to `[x.y.z] - YYYY-MM-DD`, update "What's new" in `README.md`, commit, then `git tag vX.Y.Z && git push && git push origin vX.Y.Z`. The Release workflow publishes the binary and its `.sha256`, which `Install.sh` verifies.
+
+## Regressions
+
+### 2026-12-17 - Pacman Configuration never adds ILoveCandy when "#ILoveCandy" is present
+- **Cause:** `src/features/pacman_config.rs` checked `content.contains("ILoveCandy")`, which also matches the commented line, while `done()` wanted the exact line.
+- **Test:** `commented_candy_does_not_count` in `src/features/pacman_config.rs`, run with `cargo test`
+- **Rule:** a config check matches whole, uncommented lines (`lines().any(|l| l.trim() == …)`), never `contains`, and `run()` reuses `done()` instead of a second check.
