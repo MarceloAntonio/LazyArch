@@ -6,6 +6,10 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[("Install", &["cups", "system-config-printer"]), ("Enable", &["cups.service"])]) {
+        return;
+    }
+
     pacman_install(&["cups", "system-config-printer"]);
     sudo(&["systemctl", "enable", "--now", "cups.service"]);
 

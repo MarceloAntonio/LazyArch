@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LazyArch: set up Arch Linux from one menu</title>
+  <meta name="description" content="LazyArch is a terminal menu that sets up a fresh Arch Linux install: drivers, audio, apps and dev tools. It shows every command before it runs.">
+  <meta name="theme-color" content="#1793d1">
+  <meta property="og:title" content="LazyArch: set up Arch Linux from one menu">
+  <meta property="og:description" content="A terminal menu for a fresh Arch install. Read what each feature will do, then let it run.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/sky.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <nav class="bar" aria-label="Main">
+    <a class="brand" href="#top" aria-label="LazyArch home">
+      <img src="assets/logo.svg" width="40" height="40" alt="">
+      <span>LazyArch</span>
+    </a>
+    <ul role="list">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#safety">Safety</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a class="gh" href="https://github.com/MarceloAntonio/LazyArch">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1 class="masked"><span class="line"><span>Set up Arch</span></span> <span class="line"><span>from one menu</span></span></h1>
+      <p class="lead fade-late">A terminal menu for a fresh Arch Linux install. Pick drivers, audio, apps or dev tools, read exactly what each one will do, then let it run.</p>
+      <div class="install fade-late">
+        <pre><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/MarceloAntonio/LazyArch/refs/heads/main/Install.sh | bash</code></pre>
+        <div class="install-row">
+          <span class="copy">
+            <button type="button" class="button" command="--copy" commandfor="install-cmd">Copy install command</button>
+            <span class="tip" role="status"></span>
+          </span>
+          <p class="note">Or read <a href="https://github.com/MarceloAntonio/LazyArch/blob/main/Install.sh">Install.sh</a> first: 40 lines, and it checks the download's SHA-256.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="window fade-late">
+      <div class="window-title" aria-hidden="true"><span></span><span></span><span></span>lazy-arch --dry-run</div>
+      <pre class="tui" data-ui id="tui" tabindex="0" role="application" aria-label="Working copy of the LazyArch menu, as a dry run. Use the arrow keys, Enter and Escape."><noscript>? Select an option (Esc quits) ›
+❯ First Setup
+  Base System  0/4
+  Hardware     0/7
+  Desktop      0/4
+  Development  0/3
+  Maintenance
+  Exit</noscript></pre>
+      <p class="window-hint">Try it: arrow keys, Enter and Esc, or tap a line. Nothing here installs anything.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="showcase" id="dry-run" data-state="on" aria-labelledby="dry-run-title">
+  <div class="glass showcase-card">
+    <div class="showcase-copy reveal">
+      <h2 id="dry-run-title" class="swap"><span data-on>See it first</span><span data-off>Then run it</span></h2>
+      <div class="swap swap-text">
+        <p data-on>Add <code>--dry-run</code> to any option. LazyArch walks through every question, prints each command it would run, and changes nothing.</p>
+        <p data-off>Without it, each feature still lists what it will install, enable or edit, and waits for your yes before it touches anything.</p>
+      </div>
+    </div>
+    <div class="switch-wrap reveal" data-ui>
+      <button type="button" class="switch" role="switch" aria-checked="true" id="dry-switch">
+        <code class="switch-label">--dry-run</code>
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+        <span class="switch-value swap" aria-hidden="true"><span data-on>on</span><span data-off>off</span></span>
+      </button>
+      <pre class="switch-output swap"><span data-on><b>[dry-run] would run:</b> sudo pacman -S --needed cups system-config-printer
+<b>[dry-run] would run:</b> sudo systemctl enable --now cups.service</span><span data-off><b>This will:</b>
+  Install:  cups, system-config-printer
+  Enable:   cups.service
+? Continue? (y/n) › yes</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features" aria-labelledby="features-title">
+  <div class="features-head">
+    <h2 id="features-title">22 features, five menus</h2>
+    <label class="visually-hidden" for="feature-search">Find a feature</label>
+    <input type="search" id="feature-search" class="search" placeholder="Find a feature: steam, bluetooth, zsh…" autocomplete="off" aria-controls="feature-list">
+  </div>
+  <div class="glass features-panel">
+    <div class="list-wrap" id="list-wrap">
+      <span class="glide" aria-hidden="true"></span>
+      <ul class="command-list" id="feature-list" role="listbox" aria-label="LazyArch features"></ul>
+      <p class="command-empty" hidden>Nothing matches. Clear the search to see all 22.</p>
+    </div>
+    <aside class="feature-detail" aria-live="polite" aria-label="Selected feature"><div class="fd-body"></div></aside>
+  </div>
+</section>
+
+<section class="proof" id="safety" aria-labelledby="safety-title">
+  <div class="proof-inner">
+    <h2 id="safety-title" class="reveal">No surprises</h2>
+    <div class="tiles">
+      <div class="glass tile reveal"><h3>It asks first</h3><p>Each feature lists what it will install, enable or edit, then waits for your yes.</p></div>
+      <div class="glass tile reveal"><h3>Never --noconfirm</h3><p>pacman still shows every package and asks before it installs.</p></div>
+      <div class="glass tile reveal"><h3>Official repos only</h3><p>The one exception is DaVinci Resolve, built from the AUR with the helper you chose.</p></div>
+      <div class="glass tile reveal"><h3>A .bak before every edit</h3><p>The first time it changes a config file, the original is kept next to it.</p></div>
+      <div class="glass tile reveal"><h3>Won't run as root</h3><p>It calls sudo one command at a time, only where root is needed.</p></div>
+      <div class="glass tile reveal"><h3>Every command logged</h3><p>What ran and how it ended goes to <code>~/.cache/lazyarch/lazyarch.log</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="glass how-card">
+    <div class="how-text">
+      <h2 id="how-title" class="how-clause" aria-live="polite">First, open the menu</h2>
+      <p>A real recording of <code>lazy-arch --dry-run</code>, 20 seconds long. Drag to any stage.</p>
+    </div>
+    <div class="term" data-ui id="term" aria-label="Recording of LazyArch in a terminal"></div>
+    <div class="how-controls">
+      <button type="button" class="button small" id="play" aria-label="Pause the recording">Pause</button>
+      <div class="scrub">
+        <label class="visually-hidden" for="stage">Stage of the recording</label>
+        <input type="range" id="stage" min="0" max="20" step="0.1" value="0">
+        <ol class="stage-names">
+          <li data-t="0.2">Open</li>
+          <li data-t="4.1">Pick</li>
+          <li data-t="7.8">Read</li>
+          <li data-t="10">Run</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="glass faq-card">
+    <div class="faq-list">
+      <h2 id="faq-title">Questions</h2>
+      <ul role="list">
+        <li><button type="button" aria-expanded="true" aria-controls="a1">Which distros does it support?</button>
+          <div class="faq-a" id="a1"><p>Arch Linux. EndeavourOS runs after a warning. Manjaro, CachyOS and other derivatives are refused, because they ship their own repos, kernels and drivers.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a2">Can it break my system?</button>
+          <div class="faq-a" id="a2"><p>Every feature shows its plan and waits for a yes, and pacman asks again before installing. Run any option with <code>--dry-run</code> first to see the exact commands.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a3">Does it use the AUR?</button>
+          <div class="faq-a" id="a3"><p>Only for DaVinci Resolve, through the AUR helper you install from the Base System menu (yay or paru). Everything else comes from the official repos.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a4">Can I undo what it did?</button>
+          <div class="faq-a" id="a4"><p>There is no undo button, on purpose. Each config it edits keeps its original as a <code>.bak</code> file, and the log lists every command, so you can reverse a change by hand.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a5">My NVIDIA card is old. Is that a problem?</button>
+          <div class="faq-a" id="a5"><p>GTX 16xx and newer get the official open driver, or its DKMS build on LTS and zen kernels. Older cards are detected and skipped, with a link to the Arch Wiki, instead of booting to a black screen.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a6">Where is the log?</button>
+          <div class="faq-a" id="a6"><p>In <code>~/.cache/lazyarch/lazyarch.log</code>, with the run before it in <code>lazyarch.log.1</code>. The bug report form asks for it.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a7">Can I build it myself?</button>
+          <div class="faq-a" id="a7"><p>Yes. With Rust installed, clone the repository and run <code>cargo build --release</code>. The result is one binary with no runtime.</p></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="a8">How do I remove LazyArch?</button>
+          <div class="faq-a" id="a8"><p>Run <code>Uninstall.sh</code> from the repository, or delete <code>/usr/local/bin/lazy-arch</code>. What it installed stays, because those are ordinary Arch packages.</p></div></li>
+      </ul>
+    </div>
+    <div class="faq-pane" aria-hidden="true"><div class="faq-bubble"><h3></h3><p></p></div></div>
+  </div>
+</section>
+
+<figure class="rest">
+  <img src="assets/bubble.webp" width="1200" height="700" loading="lazy" decoding="async" alt="A wide air bubble rising slowly through deep blue water.">
+</figure>
+
+</main>
+
+<footer class="footer">
+  <div class="glass footer-card">
+    <div class="f-brand">
+      <img src="assets/logo.svg" width="56" height="56" alt="">
+      <p><b>LazyArch</b> is free software under the MIT license, written in Rust. Version 2.0.0.</p>
+    </div>
+    <nav aria-label="Project links">
+      <ul role="list">
+        <li><a href="https://github.com/MarceloAntonio/LazyArch/releases">Releases</a></li>
+        <li><a href="https://github.com/MarceloAntonio/LazyArch/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/MarceloAntonio/LazyArch/issues/new?template=bug_report.yml">Report a bug</a></li>
+        <li><a href="https://wiki.archlinux.org/title/General_recommendations">Arch Wiki: after installing</a></li>
+      </ul>
+    </nav>
+    <a class="button" href="#top">Install it</a>
+  </div>
+  <p class="legal">© 2026 Marcelo Martins. Not affiliated with Arch Linux. Photos via Wikimedia Commons: “White Cumulus Clouds against Blue Sky (2)” by Lance Vanlewen, CC BY-SA 4.0; “Water drops on green leaf”, CC BY 2.0; “Abano Mineral Lake”, CC BY 4.0; “Burbuja subacuática, Cabo San Lucas” by Diego Delso, CC BY-SA 4.0.</p>
+</footer>
+
+</body>
+</html>

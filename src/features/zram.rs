@@ -1,6 +1,6 @@
-use std::path::Path;
 use crate::system::{backup, pacman_install, sudo, write_root};
 use crate::ui;
+use std::path::Path;
 
 const CONF: &str = "/etc/systemd/zram-generator.conf";
 
@@ -9,6 +9,14 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[
+        ("Install", &["zram-generator"]),
+        ("Write", &[CONF]),
+        ("Start", &["compressed swap in RAM (half your RAM, up to 8 GB)"]),
+    ]) {
+        return;
+    }
+
     pacman_install(&["zram-generator"]);
 
     ui::info("Configuring compressed swap in RAM (half your RAM, up to 8 GB)...");

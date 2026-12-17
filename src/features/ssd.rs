@@ -6,6 +6,13 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[
+        ("Run", &["TRIM on all mounted SSDs (fstrim -av)"]),
+        ("Enable", &["fstrim.timer (weekly TRIM)"]),
+    ]) {
+        return;
+    }
+
     ui::info("Running TRIM...");
     sudo(&["fstrim", "-av"]);
 

@@ -1,15 +1,12 @@
-use std::process::Command;
-use dialoguer::MultiSelect;
 use crate::system::{self, is_enabled, pacman_install, sudo};
-use crate::ui;
+use crate::ui::{self, OrQuit};
+use dialoguer::MultiSelect;
+use std::process::Command;
 
 fn remove_orphans() {
     ui::info("Checking for orphaned packages...");
 
-    let output = Command::new("pacman")
-        .args(["-Qtdq"])
-        .output()
-        .expect("Failed to run pacman -Qtdq");
+    let output = Command::new("pacman").args(["-Qtdq"]).output().expect("Failed to run pacman -Qtdq");
 
     let orphans = String::from_utf8_lossy(&output.stdout);
     let orphan_list: Vec<&str> = orphans.lines().collect();
@@ -73,12 +70,13 @@ pub fn run() {
         "Clean Pacman Cache Weekly (automatic)",
     ];
 
-    let selected = MultiSelect::new()
+    let selected = MultiSelect::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select maintenance tasks to run")
         .items(&options)
         .defaults(&[true, true, true, true, !is_enabled("paccache.timer")])
         .interact()
-        .unwrap();
+        .or_quit();
 
     if selected.is_empty() {
         println!("Nothing selected, skipping...");

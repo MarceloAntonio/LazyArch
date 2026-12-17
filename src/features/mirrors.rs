@@ -1,6 +1,6 @@
-use dialoguer::Confirm;
 use crate::system::{backup, is_enabled, pacman_install, sudo, write_root};
-use crate::ui;
+use crate::ui::{self, OrQuit};
+use dialoguer::Confirm;
 
 const MIRRORLIST: &str = "/etc/pacman.d/mirrorlist";
 const REFLECTOR_CONF: &str = "/etc/xdg/reflector/reflector.conf";
@@ -12,16 +12,27 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    let auto = Confirm::with_theme(&ui::theme())
+        .with_prompt("Refresh mirrors automatically every week?")
+        .default(!is_enabled("reflector.timer"))
+        .interact()
+        .or_quit();
+
+    let (edit, enable): (&[&str], &[&str]) =
+        if auto { (&[MIRRORLIST, REFLECTOR_CONF], &["reflector.timer"]) } else { (&[MIRRORLIST], &[]) };
+    if !ui::confirm_plan(&[
+        ("Install", &["reflector"]),
+        ("Edit", edit),
+        ("Enable", enable),
+        ("Run", &["full system upgrade (pacman -Syu)"]),
+    ]) {
+        return;
+    }
+
     pacman_install(&["reflector"]);
 
     ui::info("Finding the fastest up-to-date mirrors...");
     sudo(&[&["reflector"], REFLECTOR_ARGS.as_slice(), &["--save", MIRRORLIST]].concat());
-
-    let auto = Confirm::new()
-        .with_prompt("Refresh mirrors automatically every week?")
-        .default(!is_enabled("reflector.timer"))
-        .interact()
-        .unwrap();
 
     if auto {
         // reflector.timer reads its arguments from this file, one option per line.

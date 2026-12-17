@@ -1,6 +1,6 @@
-use std::process::Command;
 use crate::system::sudo;
 use crate::ui;
+use std::process::Command;
 
 pub fn done() -> bool {
     Command::new("timedatectl")
@@ -10,6 +10,10 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[("Enable", &["automatic time sync (NTP)"])]) {
+        return;
+    }
+
     ui::info("Enabling automatic time sync (NTP)...");
     sudo(&["timedatectl", "set-ntp", "true"]);
 

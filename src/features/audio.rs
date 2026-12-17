@@ -8,6 +8,10 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[("Install", &PACKAGES)]) {
+        return;
+    }
+
     ui::info("Installing PipeWire (if pacman asks to replace PulseAudio or JACK, say yes)...");
     pacman_install(&PACKAGES);
     ui::success("Audio ready! Log out and back in to start PipeWire.");

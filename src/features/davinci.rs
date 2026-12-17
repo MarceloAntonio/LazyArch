@@ -1,12 +1,10 @@
-use dialoguer::{Confirm, Select};
 use crate::features::aur;
 use crate::system::{self, detect_gpus, is_installed, pacman_install};
-use crate::ui;
+use crate::ui::{self, OrQuit};
+use dialoguer::Select;
 
-const EDITIONS: [(&str, &str); 2] = [
-    ("Free", "davinci-resolve"),
-    ("Studio (needs a paid license)", "davinci-resolve-studio"),
-];
+const EDITIONS: [(&str, &str); 2] =
+    [("Free", "davinci-resolve"), ("Studio (needs a paid license)", "davinci-resolve-studio")];
 
 pub fn done() -> bool {
     EDITIONS.iter().any(|(_, package)| is_installed(&[package]))
@@ -21,21 +19,13 @@ pub fn run() {
     };
 
     let names: Vec<&str> = EDITIONS.iter().map(|(name, _)| *name).collect();
-    let idx = Select::new()
+    let idx = Select::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select a DaVinci Resolve edition")
         .items(&names)
         .default(0)
         .interact()
-        .unwrap();
-
-    let go = Confirm::new()
-        .with_prompt("It downloads ~3 GB and needs ~12 GB free while building (more for Studio). Continue?")
-        .default(true)
-        .interact()
-        .unwrap();
-    if !go {
-        return;
-    }
+        .or_quit();
 
     // Resolve needs GPU compute (OpenCL/CUDA) to run at all.
     let gpus = detect_gpus();
@@ -49,13 +39,19 @@ pub fn run() {
     if gpus.intel {
         compute.push("intel-compute-runtime");
     }
+    let package = EDITIONS[idx].1;
+    let build = format!("{package} from the AUR with {helper} (~3 GB download, ~12 GB free while building)");
+    if !ui::confirm_plan(&[("Install", &compute), ("Build", &[&build])]) {
+        return;
+    }
+
     if !compute.is_empty() {
         ui::info("Installing GPU compute support...");
         pacman_install(&compute);
     }
 
-    ui::info(&format!("Building {} with {helper} (this takes a while)...", EDITIONS[idx].1));
-    system::run(helper, &["-S", EDITIONS[idx].1]);
+    ui::info(&format!("Building {package} with {helper} (this takes a while)..."));
+    system::run(helper, &["-S", package]);
 
     ui::success("DaVinci Resolve installed! Open it from your app menu.");
 }

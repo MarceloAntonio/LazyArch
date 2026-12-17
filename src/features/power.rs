@@ -1,7 +1,7 @@
-use std::fs;
-use dialoguer::Select;
 use crate::system::{is_enabled, pacman_install, sudo};
-use crate::ui;
+use crate::ui::{self, OrQuit};
+use dialoguer::Select;
+use std::fs;
 
 fn has_battery() -> bool {
     fs::read_dir("/sys/class/power_supply")
@@ -23,12 +23,20 @@ pub fn run() {
         "TLP (advanced, more battery life, tweak in /etc/tlp.conf)",
     ];
 
-    let choice = Select::new()
+    let choice = Select::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select a power manager (they conflict, pick one)")
         .items(&options)
         .default(0)
         .interact()
-        .unwrap();
+        .or_quit();
+
+    let (package, unit) =
+        if choice == 0 { ("power-profiles-daemon", "power-profiles-daemon.service") } else { ("tlp", "tlp.service") };
+    let mask: &[&str] = if choice == 0 { &[] } else { &["systemd-rfkill.service", "systemd-rfkill.socket"] };
+    if !ui::confirm_plan(&[("Install", &[package]), ("Enable", &[unit]), ("Mask", mask)]) {
+        return;
+    }
 
     if choice == 0 {
         pacman_install(&["power-profiles-daemon"]);

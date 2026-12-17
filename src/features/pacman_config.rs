@@ -8,14 +8,25 @@ pub fn done() -> bool {
 }
 
 pub fn run() {
+    if !ui::confirm_plan(&[
+        ("Edit", &[PATH]),
+        ("Turn on", &["colors", "parallel downloads", "progress bar", "ILoveCandy"]),
+    ]) {
+        return;
+    }
+
     backup(PATH);
 
     ui::info("Enabling colors, parallel downloads and progress bar...");
     sudo(&[
-        "sed", "-i",
-        "-e", "s/^#Color/Color/",
-        "-e", "s/^#ParallelDownloads/ParallelDownloads/",
-        "-e", "s/^NoProgressBar/#NoProgressBar/",
+        "sed",
+        "-i",
+        "-e",
+        "s/^#Color/Color/",
+        "-e",
+        "s/^#ParallelDownloads/ParallelDownloads/",
+        "-e",
+        "s/^NoProgressBar/#NoProgressBar/",
         PATH,
     ]);
 

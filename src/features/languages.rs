@@ -1,6 +1,8 @@
 use crate::system::pacman_install;
 use crate::ui;
 
+// Aligned by hand, keep it a table.
+#[rustfmt::skip]
 const LANGUAGES: [(&str, &[&str]); 12] = [
     ("Node.js", &["nodejs", "npm"]),
     ("Go",      &["go"]),

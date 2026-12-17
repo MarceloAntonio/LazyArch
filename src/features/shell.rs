@@ -1,8 +1,8 @@
+use crate::system::{self, pacman_install};
+use crate::ui::{self, OrQuit};
+use dialoguer::{Confirm, Select};
 use std::fs;
 use std::path::Path;
-use dialoguer::{Confirm, Select};
-use crate::system::{self, pacman_install};
-use crate::ui;
 
 /// Arch's default login shell is bash, anything else means it was changed.
 pub fn done() -> bool {
@@ -11,6 +11,7 @@ pub fn done() -> bool {
 
 pub fn run() {
     // (name, packages, path)
+    #[rustfmt::skip]
     let shells: [(&str, &[&str], &str); 6] = [
         ("Bash",    &["bash"],                   "/usr/bin/bash"),
         ("Zsh",     &["zsh", "zsh-completions"], "/usr/bin/zsh"),
@@ -23,37 +24,49 @@ pub fn run() {
     let mut names: Vec<&str> = shells.iter().map(|(name, _, _)| *name).collect();
     names.push("Back");
 
-    let idx = Select::new()
+    let idx = Select::with_theme(&ui::theme())
+        .report(false)
         .with_prompt("Select a shell")
         .items(&names)
         .default(0)
         .interact()
-        .unwrap();
+        .or_quit();
 
     let Some((name, packages, path)) = shells.get(idx) else {
         return;
     };
 
-    pacman_install(packages);
+    let pretty = matches!(*name, "Bash" | "Zsh" | "Fish")
+        && Confirm::with_theme(&ui::theme())
+            .with_prompt("Make it pretty? (Starship prompt, plus suggestions and highlighting for Zsh)")
+            .default(true)
+            .interact()
+            .or_quit();
+
+    let home = std::env::var("HOME").expect("HOME not set");
+    let (extras, rc, lines) = if pretty { prompt_setup(name) } else { (&[][..], "", &[][..]) };
+    let rc = Path::new(&home).join(rc);
+    let rc_text = rc.display().to_string();
+    let install = [*packages, extras].concat();
+    let change = format!("your login shell to {path}");
+    let edit: &[&str] = if pretty { &[&rc_text] } else { &[] };
+    if !ui::confirm_plan(&[("Install", &install), ("Change", &[&change]), ("Edit", edit)]) {
+        return;
+    }
+
+    pacman_install(&install);
     ui::info(&format!("Switching to {name}..."));
     system::run("chsh", &["-s", path]);
     ui::success("Shell changed! Restart or log back in to apply.");
 
-    if matches!(*name, "Bash" | "Zsh" | "Fish") {
-        let pretty = Confirm::new()
-            .with_prompt("Make it pretty? (Starship prompt, plus suggestions and highlighting for Zsh)")
-            .default(true)
-            .interact()
-            .unwrap();
-
-        if pretty {
-            prettify(name);
-        }
+    if pretty {
+        add_prompt_lines(&rc, lines);
     }
 }
 
-fn prettify(shell: &str) {
-    let (packages, rc, lines): (&[&str], &str, &[&str]) = match shell {
+/// Packages, rc file (relative to $HOME) and lines for Starship and the Zsh plugins.
+fn prompt_setup(shell: &str) -> (&'static [&'static str], &'static str, &'static [&'static str]) {
+    match shell {
         "Zsh" => (
             &["starship", "zsh-autosuggestions", "zsh-syntax-highlighting"],
             ".zshrc",
@@ -67,18 +80,19 @@ fn prettify(shell: &str) {
         // Fish has suggestions and highlighting built in.
         "Fish" => (&["starship"], ".config/fish/config.fish", &["starship init fish | source"]),
         _ => (&["starship"], ".bashrc", &["eval \"$(starship init bash)\""]),
-    };
+    }
+}
 
-    pacman_install(packages);
+fn add_prompt_lines(rc: &Path, lines: &[&str]) {
+    let content = append_missing(fs::read_to_string(rc).unwrap_or_default(), lines);
 
-    let home = std::env::var("HOME").expect("HOME not set");
-    let rc = Path::new(&home).join(rc);
-    let content = append_missing(fs::read_to_string(&rc).unwrap_or_default(), lines);
-
+    if system::dry_run() {
+        return println!("[dry-run] would add to {}: {}", rc.display(), lines.join(" | "));
+    }
     if let Some(dir) = rc.parent() {
         fs::create_dir_all(dir).expect("Failed to create config directory");
     }
-    fs::write(&rc, content).expect("Failed to write shell config");
+    fs::write(rc, content).expect("Failed to write shell config");
 
     ui::success(&format!("Updated {}", rc.display()));
     println!("  Tip: Starship icons need a Nerd Font (Desktop > Install Nerd Fonts) set in your terminal.");

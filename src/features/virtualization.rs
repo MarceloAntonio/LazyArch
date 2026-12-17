@@ -1,6 +1,6 @@
-use std::fs;
-use crate::system::{is_enabled, pacman_install, succeeds, sudo};
+use crate::system::{self, is_enabled, pacman_install, succeeds, sudo};
 use crate::ui;
+use std::fs;
 
 pub fn done() -> bool {
     is_enabled("libvirtd.service")
@@ -13,8 +13,18 @@ pub fn run() {
         return;
     }
 
-    ui::info("Installing QEMU/KVM + virt-manager (if pacman asks to replace iptables, say yes)...");
-    pacman_install(&["qemu-desktop", "libvirt", "virt-manager", "dnsmasq", "iptables-nft", "edk2-ovmf", "swtpm"]);
+    const PACKAGES: [&str; 7] =
+        ["qemu-desktop", "libvirt", "virt-manager", "dnsmasq", "iptables", "edk2-ovmf", "swtpm"];
+    if !ui::confirm_plan(&[
+        ("Install", &PACKAGES),
+        ("Enable", &["libvirtd.service", "the default VM network"]),
+        ("Add you", &["to the libvirt group"]),
+    ]) {
+        return;
+    }
+
+    ui::info("Installing QEMU/KVM + virt-manager...");
+    pacman_install(&PACKAGES);
     sudo(&["systemctl", "enable", "--now", "libvirtd.service"]);
 
     let user = std::env::var("USER").expect("USER not set");
@@ -22,7 +32,9 @@ pub fn run() {
 
     // Default NAT network, so VMs get internet. net-start fails if it's already running, that's fine.
     sudo(&["virsh", "net-autostart", "default"]);
-    succeeds("sudo", &["virsh", "net-start", "default"]);
+    if !system::dry_run() {
+        succeeds("sudo", &["virsh", "net-start", "default"]);
+    }
 
     ui::success("Virtualization ready! Log out and back in, then open 'Virtual Machine Manager'.");
 }

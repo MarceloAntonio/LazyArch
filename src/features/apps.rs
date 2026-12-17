@@ -1,6 +1,8 @@
 use crate::system::pacman_install;
 use crate::ui;
 
+// Aligned by hand, keep it a table.
+#[rustfmt::skip]
 const APPS: [(&str, &[&str]); 12] = [
     ("Firefox",      &["firefox"]),
     ("Chromium",     &["chromium"]),

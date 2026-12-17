@@ -1,8 +1,38 @@
 # Changelog
 
+## [2.0.0] - 2026-12-16
+
+### Added
+- Bug report template that asks for the distro, version and log
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
+- A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
+- Project website at marceloantonio.github.io/LazyArch, and a new logo
+
+### Changed
+- Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
+- Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
+- Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
+
+### Removed
+- Windows VM (`--windows`): it relied on a third-party container image (dockurr/windows)
+
+### Fixed
+- Ctrl+C or a closed terminal quits cleanly ("Cancelled.") instead of panicking or leaving the cursor hidden
+- AUR helper is built under `~/.cache/lazyarch` instead of a fixed `/tmp` path
+- Git Setup installs openssh, so SSH key generation works on a fresh install
+- NVIDIA on linux-lts, linux-zen or linux-hardened uses nvidia-open-dkms and the kernel headers
+- NVIDIA cards older than the GTX 16xx series no longer get nvidia-open (black screen); Gaming Setup warns and skips the driver
+- GPU detection no longer runs pacman to install pciutils every time
+- Virtualization installs `iptables` (it now uses nft and replaced `iptables-nft`)
+- Install.sh downloads to a private temp dir and verifies the release's SHA-256 checksum
+
 ## [1.1.0] - 2026-10-09
 
 ### Added
+- Bug report template that asks for the distro, version and log
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - Menu grouped into category submenus
 - Audio (PipeWire), Time Sync (NTP), Printer (CUPS), Flatpak + Flathub, Common Apps
 - Laptop power management (power-profiles-daemon or TLP) and zram
@@ -14,7 +44,15 @@
 - First Setup starts with already done steps unchecked
 - Fonts and Languages pre-select what's already installed
 
+### Added
+- Bug report template that asks for the distro, version and log
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
+- A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
+
 ### Changed
+- Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
+- Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
 - Failed commands are now reported and LazyArch asks whether to continue (they used to be ignored)
 - pacman shows what it will install and asks for confirmation (no more `--noconfirm`)
 - Mirrors: reflector picks the fastest mirrors automatically instead of a fixed country list
@@ -23,7 +61,19 @@
 - `/etc/pacman.conf` is backed up to `/etc/pacman.conf.bak` before the first edit
 - Arch/root checks also apply to CLI flags
 
+### Added
+- Bug report template that asks for the distro, version and log
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
+- A log of every command and its result in `~/.cache/lazyarch/lazyarch.log` (the previous run is kept as `.log.1`)
+
+### Changed
+- Menu redraws on a clean screen, shows done/total per category, greys out finished items, and Esc goes back (or quits from the main menu)
+- Only Arch Linux is supported. EndeavourOS runs after a warning, other derivatives (Manjaro, CachyOS...) are refused
+- Docker Setup warns that the docker group is root-equivalent and asks before adding you to it
+
 ### Fixed
+- Ctrl+C or a closed terminal quits cleanly ("Cancelled.") instead of panicking or leaving the cursor hidden
 - Multilib is enabled before installing lib32 drivers
 - `pacman -Sy` partial upgrades replaced with `pacman -Syu`
 - ILoveCandy no longer duplicated on each run of the pacman configuration
@@ -36,6 +86,9 @@
 ## [1.0.0]
 
 ### Added
+- Bug report template that asks for the distro, version and log
+- Before acting, each feature lists what it will install, enable or edit and asks to continue
+- `--dry-run`: shows every command a feature would run and changes nothing. Works with the menu and any flag
 - Pacman configuration (colors, parallel downloads, ILoveCandy)
 - Mirror optimization via reflector
 - AUR helper installation (yay)
