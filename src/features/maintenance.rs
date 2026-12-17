@@ -41,7 +41,7 @@ fn enable_auto_cache_cleanup() {
 
 fn clean_journal_logs() {
     ui::info("Current journal disk usage:");
-    system::run("journalctl", &["--disk-usage"]);
+    print!("{}", system::stdout("journalctl", &["--disk-usage"]));
 
     ui::info("Cleaning logs older than 2 weeks...");
     sudo(&["journalctl", "--vacuum-time=2weeks"]);
@@ -49,29 +49,38 @@ fn clean_journal_logs() {
     ui::success("Journal logs cleaned!");
 }
 
+/// Read-only, so it also runs in --dry-run and never asks to continue.
 fn check_failed_services() {
-    ui::info("Checking for failed systemd services...\n");
-    system::run("systemctl", &["--failed"]);
+    ui::info("Failed systemd services:");
+    print!("{}", system::stdout("systemctl", &["--failed", "--no-pager"]));
 
     println!();
-    ui::info("Recent critical errors (current boot):\n");
-    system::run("journalctl", &["-p", "3", "-xb", "--no-pager"]);
+    ui::info("Recent critical errors (current boot):");
+    let errors = system::stdout("journalctl", &["-p", "3", "-b", "--no-pager", "-q"]);
+    println!("{}", if errors.trim().is_empty() { "  none" } else { errors.as_str() });
 }
 
+const WEEKLY: &str = "Clean Pacman Cache Weekly (automatic)";
+
+// (menu name, what it does for the plan, task)
+#[rustfmt::skip]
+const TASKS: [(&str, &str, fn()); 5] = [
+    ("Remove Orphaned Packages",       "remove packages nothing depends on (pacman -Rns)",         remove_orphans),
+    ("Clean Pacman Cache",             "keep the last 3 versions, drop the cache of removed ones", clean_pacman_cache),
+    ("Clean Systemd Journal Logs",     "delete journal logs older than 2 weeks",                   clean_journal_logs),
+    ("Check Failed Services & Errors", "show failed services and this boot's errors",              check_failed_services),
+    (WEEKLY,                           "enable paccache.timer (weekly cache cleanup)",             enable_auto_cache_cleanup),
+];
+
 pub fn run() {
-    let options = vec![
-        "Remove Orphaned Packages",
-        "Clean Pacman Cache",
-        "Clean Systemd Journal Logs",
-        "Check Failed Services & Errors",
-        "Clean Pacman Cache Weekly (automatic)",
-    ];
+    let names: Vec<&str> = TASKS.iter().map(|(name, _, _)| *name).collect();
+    let defaults: Vec<bool> = names.iter().map(|n| *n != WEEKLY || !is_enabled("paccache.timer")).collect();
 
     let selected = MultiSelect::with_theme(&ui::theme())
         .report(false)
         .with_prompt("Select maintenance tasks to run")
-        .items(&options)
-        .defaults(&[true, true, true, true, !is_enabled("paccache.timer")])
+        .items(&names)
+        .defaults(&defaults)
         .interact()
         .or_quit();
 
@@ -80,15 +89,13 @@ pub fn run() {
         return;
     }
 
-    for idx in &selected {
-        match idx {
-            0 => remove_orphans(),
-            1 => clean_pacman_cache(),
-            2 => clean_journal_logs(),
-            3 => check_failed_services(),
-            4 => enable_auto_cache_cleanup(),
-            _ => {}
-        }
+    let plan: Vec<&str> = selected.iter().map(|&i| TASKS[i].1).collect();
+    if !ui::confirm_plan(&[("Run", &plan)]) {
+        return;
+    }
+
+    for &i in &selected {
+        (TASKS[i].2)();
     }
 
     ui::success("Maintenance complete!");

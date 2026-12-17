@@ -232,19 +232,18 @@ export const CATEGORIES = [
       {
         name: "System Update", flag: "--update", checked: false,
         about: "Updates official packages, AUR packages and Flatpak apps in one go.",
-        plan: null,
+        plan: [["Run", "full system upgrade (pacman -Syu), AUR update with yay, Flatpak update"]],
         run: ["sudo pacman -Syu", "yay -Sua", "flatpak update"],
       },
       {
         name: "System Maintenance", flag: "--maintenance", checked: false,
         about: "Removes orphaned packages, trims the package cache and old logs, and lists failed services.",
-        plan: null,
+        plan: [["Run", "remove packages nothing depends on (pacman -Rns), keep the last 3 versions, drop the cache of removed ones, delete journal logs older than 2 weeks, show failed services and this boot's errors"]],
         run: [
           "sudo pacman -Rns gtk2 python-wheel",
           "sudo paccache -r",
           "sudo paccache -ruk0",
           "sudo journalctl --vacuum-time=2weeks",
-          "systemctl --failed",
         ],
       },
     ],
