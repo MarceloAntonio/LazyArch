@@ -8,8 +8,16 @@ fn has_battery() -> bool {
         .is_ok_and(|dir| dir.flatten().any(|e| e.file_name().to_string_lossy().starts_with("BAT")))
 }
 
+// (menu label, package, service, units to mask). They conflict, so only one is installed.
+#[rustfmt::skip]
+const MANAGERS: [(&str, &str, &str, &[&str]); 2] = [
+    ("power-profiles-daemon (simple, power modes in GNOME/KDE settings)", "power-profiles-daemon", "power-profiles-daemon.service", &[]),
+    // TLP manages radios itself; systemd-rfkill would fight it (per TLP docs).
+    ("TLP (advanced, more battery life, tweak in /etc/tlp.conf)",        "tlp",                   "tlp.service",                   &["systemd-rfkill.service", "systemd-rfkill.socket"]),
+];
+
 pub fn done() -> bool {
-    is_enabled("power-profiles-daemon.service") || is_enabled("tlp.service")
+    MANAGERS.iter().any(|(_, _, unit, _)| is_enabled(unit))
 }
 
 pub fn run() {
@@ -18,34 +26,24 @@ pub fn run() {
         return;
     }
 
-    let options = [
-        "power-profiles-daemon (simple, power modes in GNOME/KDE settings)",
-        "TLP (advanced, more battery life, tweak in /etc/tlp.conf)",
-    ];
-
+    let labels: Vec<&str> = MANAGERS.iter().map(|(label, _, _, _)| *label).collect();
     let choice = Select::with_theme(&ui::theme())
         .report(false)
         .with_prompt("Select a power manager (they conflict, pick one)")
-        .items(&options)
+        .items(&labels)
         .default(0)
         .interact()
         .or_quit();
 
-    let (package, unit) =
-        if choice == 0 { ("power-profiles-daemon", "power-profiles-daemon.service") } else { ("tlp", "tlp.service") };
-    let mask: &[&str] = if choice == 0 { &[] } else { &["systemd-rfkill.service", "systemd-rfkill.socket"] };
+    let (_, package, unit, mask) = MANAGERS[choice];
     if !ui::confirm_plan(&[("Install", &[package]), ("Enable", &[unit]), ("Mask", mask)]) {
         return;
     }
 
-    if choice == 0 {
-        pacman_install(&["power-profiles-daemon"]);
-        sudo(&["systemctl", "enable", "--now", "power-profiles-daemon.service"]);
-    } else {
-        pacman_install(&["tlp"]);
-        sudo(&["systemctl", "enable", "--now", "tlp.service"]);
-        // TLP manages radios itself; systemd-rfkill would fight it (per TLP docs).
-        sudo(&["systemctl", "mask", "systemd-rfkill.service", "systemd-rfkill.socket"]);
+    pacman_install(&[package]);
+    sudo(&["systemctl", "enable", "--now", unit]);
+    if !mask.is_empty() {
+        sudo(&[&["systemctl", "mask"], mask].concat());
     }
 
     ui::success("Power management enabled!");

@@ -115,10 +115,12 @@ pub fn run() {
         return;
     }
 
-    let multilib: &[&str] =
-        if multilib_enabled() { &[] } else { &["/etc/pacman.conf (turn on multilib for 32-bit games)"] };
-    let upgrade: &[&str] = if multilib_enabled() { &[] } else { &["full system upgrade (pacman -Syu)"] };
-    if !ui::confirm_plan(&[("Edit", multilib), ("Run", upgrade), ("Install", &packages)]) {
+    let (edit, upgrade): (&[&str], &[&str]) = if multilib_enabled() {
+        (&[], &[])
+    } else {
+        (&["/etc/pacman.conf (turn on multilib for 32-bit games)"], &["full system upgrade (pacman -Syu)"])
+    };
+    if !ui::confirm_plan(&[("Edit", edit), ("Run", upgrade), ("Install", &packages)]) {
         return;
     }
 
