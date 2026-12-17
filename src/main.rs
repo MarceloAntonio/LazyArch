@@ -18,6 +18,11 @@ fn main() {
         args.remove(i);
         system::set_dry_run();
     }
+    if args.len() > 1 {
+        ui::error(&format!("One option at a time, got: {}", args.join(" ")));
+        println!("Run 'lazy-arch --help' for usage.");
+        exit(1);
+    }
     let arg = args.first().cloned();
 
     match arg.as_deref() {
