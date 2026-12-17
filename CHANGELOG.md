@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Firewall (`--firewall`): ufw that blocks incoming connections, keeps SSH open if the SSH server is enabled
+- CPU Microcode (`--microcode`): intel-ucode or amd-ucode, only when the mkinitcpio `microcode` hook is set, the boot loader is never touched
+- Base Fonts (`--base-fonts`): Noto fonts for every language and emoji
+- Console Tools (`--console`): Bash completion, tmux and plocate with a daily file index
+
 ## [2.0.0] - 2026-12-16
 
 ### Added

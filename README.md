@@ -53,6 +53,7 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 - Mirror optimization via reflector, optionally refreshed every week
 - Install an AUR helper (yay or paru)
 - Automatic time sync (NTP)
+- Firewall with ufw (blocks incoming, allows outgoing)
 
 ### Hardware
 - GPU driver auto-detection and installation (Intel, AMD, NVIDIA, hybrid laptops) + gaming setup (Steam, Wine, Lutris, Gamemode, MangoHud)
@@ -62,9 +63,12 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 - Printer support (CUPS)
 - Laptop power management (power-profiles-daemon or TLP)
 - zram compressed swap
+- CPU microcode (intel-ucode/amd-ucode), only when the mkinitcpio microcode hook is set
 
 ### Desktop
 - Nerd Fonts installer
+- Noto fonts for every language and emoji
+- Console tools: Bash completion, tmux, plocate
 - Shell switcher (Bash, Zsh, Fish, Nushell, Elvish, Tcsh) with optional Starship prompt and Zsh plugins
 - Flatpak + Flathub
 - Common apps (browsers, media, office, chat, ...)
@@ -154,6 +158,7 @@ Base System:
   --mirrors           Update Mirrors
   --aur               Install AUR Helper
   --time-sync         Time Sync (NTP)
+  --firewall          Firewall (ufw)
 
 Hardware:
   --gaming            GPU Drivers/Gaming Setup
@@ -163,10 +168,13 @@ Hardware:
   --printer           Printer Setup
   --power             Laptop Power Management
   --zram              zram (Compressed Swap)
+  --microcode         CPU Microcode
 
 Desktop:
   --fonts             Install Nerd Fonts
+  --base-fonts        Base Fonts (Noto)
   --shell             Change Shell
+  --console           Console Tools
   --flatpak           Flatpak + Flathub
   --apps              Common Apps
   --davinci           DaVinci Resolve (AUR)
