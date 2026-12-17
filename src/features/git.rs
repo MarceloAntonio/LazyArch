@@ -31,13 +31,13 @@ pub fn run() {
 
     if gen_ssh {
         let home = system::home();
-        let key_path = format!("{}/.ssh/id_ed25519", home);
+        let key_path = format!("{home}/.ssh/id_ed25519");
 
         // No -N: ssh-keygen asks for a passphrase (Enter for none) and before overwriting a key.
         system::run("ssh-keygen", &["-t", "ed25519", "-C", &email, "-f", &key_path]);
 
         ui::success("SSH key generated!");
         println!("\n  Add to GitHub/GitLab:");
-        println!("  cat {}.pub\n", key_path);
+        println!("  cat {key_path}.pub\n");
     }
 }

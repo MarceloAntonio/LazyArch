@@ -66,15 +66,13 @@ fn main() {
         // The menu draws the banner itself, on a clean screen.
         None => menu::main_menu(),
         Some("--first-setup") => menu::first_setup(),
-        Some(flag) => match menu::FEATURES.iter().find(|f| f.flag == flag) {
-            Some(f) => {
-                f.run_checked();
-            }
-            None => {
+        Some(flag) => {
+            let Some(f) = menu::FEATURES.iter().find(|f| f.flag == flag) else {
                 ui::error(&format!("Unknown option: {flag}"));
                 println!("Run 'lazy-arch --help' for usage.");
                 exit(1);
-            }
-        },
+            };
+            f.run_checked();
+        }
     }
 }

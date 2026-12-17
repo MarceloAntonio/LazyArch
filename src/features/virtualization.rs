@@ -2,6 +2,8 @@ use crate::system::{self, is_enabled, pacman_install, succeeds, sudo, user};
 use crate::ui;
 use std::fs;
 
+const PACKAGES: [&str; 7] = ["qemu-desktop", "libvirt", "virt-manager", "dnsmasq", "iptables", "edk2-ovmf", "swtpm"];
+
 pub fn done() -> bool {
     is_enabled("libvirtd.service")
 }
@@ -13,8 +15,6 @@ pub fn run() {
         return;
     }
 
-    const PACKAGES: [&str; 7] =
-        ["qemu-desktop", "libvirt", "virt-manager", "dnsmasq", "iptables", "edk2-ovmf", "swtpm"];
     if !ui::confirm_plan(&[
         ("Install", &PACKAGES),
         ("Enable", &["libvirtd.service", "the default VM network"]),
@@ -32,7 +32,11 @@ pub fn run() {
     // Default NAT network, so VMs get internet. net-start fails if it's already running, that's fine.
     sudo(&["virsh", "net-autostart", "default"]);
     if !system::dry_run() {
-        succeeds("sudo", &["virsh", "net-start", "default"]);
+        let started = succeeds("sudo", &["virsh", "net-start", "default"]);
+        system::log(&format!(
+            "virsh net-start default: {}",
+            if started { "started" } else { "already running or failed" }
+        ));
     }
 
     ui::success("Virtualization ready! Log out and back in, then open 'Virtual Machine Manager'.");

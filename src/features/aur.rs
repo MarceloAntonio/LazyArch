@@ -6,12 +6,12 @@ use std::path::Path;
 
 const HELPERS: [&str; 2] = ["yay", "paru"];
 
-fn is_installed(helper: &str) -> bool {
+fn helper_exists(helper: &str) -> bool {
     Path::new("/usr/bin").join(helper).exists()
 }
 
 pub fn installed_helper() -> Option<&'static str> {
-    HELPERS.into_iter().find(|h| is_installed(h))
+    HELPERS.into_iter().find(|h| helper_exists(h))
 }
 
 pub fn done() -> bool {
@@ -29,7 +29,7 @@ pub fn run() {
 
     let helper = HELPERS[idx];
 
-    if is_installed(helper) {
+    if helper_exists(helper) {
         ui::info(&format!("{helper} already installed, skipping..."));
         return;
     }
@@ -51,8 +51,10 @@ pub fn run() {
     if !system::dry_run() {
         let _ = fs::remove_dir_all(&build_dir);
     }
-    if let Some(parent) = build_dir.parent() {
-        fs::create_dir_all(parent).expect("Failed to create build directory");
+    if let Some(parent) = build_dir.parent()
+        && let Err(e) = fs::create_dir_all(parent)
+    {
+        return ui::error(&format!("Could not create {}: {e}", parent.display()));
     }
 
     ui::info(&format!("Cloning {helper}..."));

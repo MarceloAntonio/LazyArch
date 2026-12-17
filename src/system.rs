@@ -109,7 +109,10 @@ pub fn succeeds(cmd: &str, args: &[&str]) -> bool {
 
 /// A command's stdout, empty if it can't run. For read-only checks.
 pub fn stdout(cmd: &str, args: &[&str]) -> String {
-    Command::new(cmd).args(args).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+    Command::new(cmd)
+        .args(args)
+        .output()
+        .map_or_else(|_| String::new(), |o| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
 /// Set by every login; without it nothing under ~ can be found.

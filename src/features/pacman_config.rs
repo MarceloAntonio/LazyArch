@@ -7,7 +7,7 @@ pub fn done() -> bool {
     std::fs::read_to_string(PATH).is_ok_and(|c| has_candy(&c))
 }
 
-/// Only an active line counts: "#ILoveCandy" is off.
+/// Only an active line counts: `#ILoveCandy` is off.
 fn has_candy(conf: &str) -> bool {
     conf.lines().any(|l| l.trim() == "ILoveCandy")
 }

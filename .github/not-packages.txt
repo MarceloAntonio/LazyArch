@@ -71,6 +71,7 @@ ssh
 ssh-keygen
 sshd.service
 start
+started
 systemctl
 systemd-rfkill.service
 systemd-rfkill.socket
