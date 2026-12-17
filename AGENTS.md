@@ -10,11 +10,12 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 cargo run -- --help                    # safe: prints flags, touches nothing
 .github/check-packages.sh              # every package name exists (needs pacman)
+podman build -t lazyarch-test -f tests/docker/Dockerfile . && podman run --rm lazyarch-test   # real features in an Arch container
 ```
 
 CI runs all of these, plus `shellcheck` on the shell scripts, on every PR to `main`.
 
-Never run a feature on your own machine to test it: features install packages and edit `/etc`. Locally, only `--help`, the `done()` checks (read-only) and `cargo test`. Anything else goes in an Arch VM.
+Never run a feature on your own machine to test it: features install packages and edit `/etc`. Locally, only `--help`, the `done()` checks (read-only) and `cargo test`. Anything else goes in the Arch container (`tests/docker/run.sh`, also run by CI) or an Arch VM. The container has no systemd, so features that enable services still need a VM.
 
 ## How the code fits together
 

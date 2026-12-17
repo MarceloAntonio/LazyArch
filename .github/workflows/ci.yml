@@ -30,7 +30,7 @@ jobs:
         run: cargo test
 
       - name: Shellcheck
-        run: shellcheck Install.sh Uninstall.sh .github/check-packages.sh
+        run: shellcheck Install.sh Uninstall.sh .github/check-packages.sh tests/docker/run.sh
 
   # A wrong package name makes pacman abort the whole install, and Arch renames packages.
   packages:
@@ -49,3 +49,14 @@ jobs:
 
       - name: Check package names
         run: .github/check-packages.sh
+
+  # Runs real features (pacman.conf edits, package installs) in a throwaway Arch container.
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run features in an Arch container
+        run: |
+          docker build -t lazyarch-test -f tests/docker/Dockerfile .
+          docker run --rm lazyarch-test
