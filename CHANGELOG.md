@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.0] - 2026-12-17
 
 ### Added
 - Firewall (`--firewall`): ufw that blocks incoming connections, keeps SSH open if the SSH server is enabled

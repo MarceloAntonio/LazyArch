@@ -66,7 +66,7 @@ function rows(items) {
 }
 function renderTui() {
   if (!tui) return;
-  const top = `<span class="dim">lazy-arch v2.0.0 · dry run, nothing changes</span>\n\n`;
+  const top = `<span class="dim">lazy-arch v2.1.0 · dry run, nothing changes</span>\n\n`;
   let body = "";
   if (ui.view === "main") {
     const items = ["First Setup", ...CATEGORIES.map((c) => {
