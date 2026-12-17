@@ -1,12 +1,8 @@
-use crate::system::{pacman_install, sudo};
+use crate::system::{pacman_install, stdout, sudo};
 use crate::ui;
-use std::process::Command;
 
 pub fn done() -> bool {
-    Command::new("flatpak")
-        .args(["remotes", "--columns=name"])
-        .output()
-        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).lines().any(|l| l.trim() == "flathub"))
+    stdout("flatpak", &["remotes", "--columns=name"]).lines().any(|l| l.trim() == "flathub")
 }
 
 pub fn run() {

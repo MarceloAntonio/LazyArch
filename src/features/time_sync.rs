@@ -1,12 +1,8 @@
-use crate::system::sudo;
+use crate::system::{stdout, sudo};
 use crate::ui;
-use std::process::Command;
 
 pub fn done() -> bool {
-    Command::new("timedatectl")
-        .args(["show", "--property=NTP", "--value"])
-        .output()
-        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == "yes")
+    stdout("timedatectl", &["show", "--property=NTP", "--value"]).trim() == "yes"
 }
 
 pub fn run() {

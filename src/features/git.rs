@@ -30,7 +30,7 @@ pub fn run() {
         Confirm::with_theme(&ui::theme()).with_prompt("Generate SSH key? (ed25519)").default(true).interact().or_quit();
 
     if gen_ssh {
-        let home = std::env::var("HOME").expect("HOME not set");
+        let home = system::home();
         let key_path = format!("{}/.ssh/id_ed25519", home);
 
         // No -N: ssh-keygen asks for a passphrase (Enter for none) and before overwriting a key.

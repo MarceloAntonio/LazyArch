@@ -43,7 +43,7 @@ pub fn run() {
             .interact()
             .or_quit();
 
-    let home = std::env::var("HOME").expect("HOME not set");
+    let home = system::home();
     let (extras, rc, lines) = if pretty { prompt_setup(name) } else { (&[][..], "", &[][..]) };
     let rc = Path::new(&home).join(rc);
     let rc_text = rc.display().to_string();

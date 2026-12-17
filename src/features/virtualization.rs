@@ -1,4 +1,4 @@
-use crate::system::{self, is_enabled, pacman_install, succeeds, sudo};
+use crate::system::{self, is_enabled, pacman_install, succeeds, sudo, user};
 use crate::ui;
 use std::fs;
 
@@ -27,8 +27,7 @@ pub fn run() {
     pacman_install(&PACKAGES);
     sudo(&["systemctl", "enable", "--now", "libvirtd.service"]);
 
-    let user = std::env::var("USER").expect("USER not set");
-    sudo(&["usermod", "-aG", "libvirt", &user]);
+    sudo(&["usermod", "-aG", "libvirt", &user()]);
 
     // Default NAT network, so VMs get internet. net-start fails if it's already running, that's fine.
     sudo(&["virsh", "net-autostart", "default"]);

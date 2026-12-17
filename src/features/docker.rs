@@ -1,4 +1,4 @@
-use crate::system::{is_enabled, is_installed, pacman_install, sudo};
+use crate::system::{is_enabled, is_installed, pacman_install, sudo, user};
 use crate::ui::{self, OrQuit};
 use dialoguer::Confirm;
 
@@ -27,8 +27,7 @@ pub fn run() {
         .or_quit();
 
     if group {
-        let user = std::env::var("USER").expect("USER not set");
-        sudo(&["usermod", "-aG", "docker", &user]);
+        sudo(&["usermod", "-aG", "docker", &user()]);
         ui::success("Docker installed! Log out and back in to use it without sudo.");
     } else {
         ui::success("Docker installed! Run it with sudo, e.g. 'sudo docker ps'.");

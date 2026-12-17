@@ -20,7 +20,7 @@ Never run a feature on your own machine to test it: features install packages an
 ## How the code fits together
 
 - `src/menu.rs` holds `FEATURES`, the single table that generates the menu, the CLI flags, `--help` and First Setup.
-- `src/system.rs` has the helpers every feature uses: `run`, `sudo`, `pacman_install`, `is_installed`, `is_enabled`, `backup`, `write_root`, `detect_gpus`.
+- `src/system.rs` has the helpers every feature uses: `run`, `sudo`, `pacman_install`, `is_installed`, `is_enabled`, `backup`, `write_root`, `detect_gpus`, plus `stdout` (read a command's output for a check), `home` and `user`.
 - `src/features/<name>.rs`, one per feature, each with `pub fn run()` and `pub fn done() -> bool`. `done()` is a read-only check of the system: it greys out finished items and feeds the done/total count per category. Features without state (lists, maintenance) use `done: None` in the table and stay out of the count.
 - `docs/` is the website (GitHub Pages, static, no build step). Its feature list lives in `docs/assets/features.js`: update it when a feature's packages or commands change.
 - Every prompt uses `ui::theme()`, and every `Select`/`MultiSelect` sets `.report(false)` so the menu never piles up on screen.

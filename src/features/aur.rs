@@ -44,7 +44,7 @@ pub fn run() {
 
     // Under $HOME, not /tmp: another user could pre-create a /tmp dir and swap the
     // PKGBUILD before `makepkg -si` installs it as root.
-    let home = std::env::var("HOME").expect("HOME not set");
+    let home = system::home();
     let build_dir = Path::new(&home).join(".cache/lazyarch").join(helper);
     let build_dir_str = build_dir.to_string_lossy();
     // A leftover dir from a failed run would make `git clone` fail.
