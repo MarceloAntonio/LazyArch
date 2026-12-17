@@ -30,14 +30,14 @@ pub fn run() {
         Confirm::with_theme(&ui::theme()).with_prompt("Generate SSH key? (ed25519)").default(true).interact().or_quit();
 
     if gen_ssh {
-        let home = std::env::var("HOME").expect("HOME not set");
-        let key_path = format!("{}/.ssh/id_ed25519", home);
+        let home = system::home();
+        let key_path = format!("{home}/.ssh/id_ed25519");
 
         // No -N: ssh-keygen asks for a passphrase (Enter for none) and before overwriting a key.
         system::run("ssh-keygen", &["-t", "ed25519", "-C", &email, "-f", &key_path]);
 
         ui::success("SSH key generated!");
         println!("\n  Add to GitHub/GitLab:");
-        println!("  cat {}.pub\n", key_path);
+        println!("  cat {key_path}.pub\n");
     }
 }

@@ -31,15 +31,9 @@ pub fn start_log() {
     }
     let _ = fs::rename(&path, path.with_extension("log.1"));
 
-    let date = Command::new("date").arg("-Is").output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    let date = stdout("date", &["-Is"]);
     let kernel = fs::read_to_string("/proc/sys/kernel/osrelease").unwrap_or_default();
-    log(&format!(
-        "lazy-arch {} on {}, kernel {}, {}",
-        crate::VERSION,
-        distro(),
-        kernel.trim(),
-        date.unwrap_or_default().trim()
-    ));
+    log(&format!("lazy-arch {} on {}, kernel {}, {}", crate::VERSION, distro(), kernel.trim(), date.trim()));
 }
 
 /// Appends one line to the log. A log that can't be written never stops the program.
@@ -113,6 +107,23 @@ pub fn succeeds(cmd: &str, args: &[&str]) -> bool {
     Command::new(cmd).args(args).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
 }
 
+/// A command's stdout, empty if it can't run. For read-only checks.
+pub fn stdout(cmd: &str, args: &[&str]) -> String {
+    Command::new(cmd)
+        .args(args)
+        .output()
+        .map_or_else(|_| String::new(), |o| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+/// Set by every login; without it nothing under ~ can be found.
+pub fn home() -> String {
+    std::env::var("HOME").expect("HOME is not set")
+}
+
+pub fn user() -> String {
+    std::env::var("USER").expect("USER is not set")
+}
+
 /// True only if every package is installed.
 pub fn is_installed(packages: &[&str]) -> bool {
     succeeds("pacman", &[&["-Q"], packages].concat())
@@ -148,9 +159,7 @@ pub struct Gpus {
 /// Every GPU vendor present, so hybrid laptops (Intel/AMD + NVIDIA) report both.
 pub fn detect_gpus() -> Gpus {
     // pciutils (lspci) is part of the base install.
-    let text =
-        Command::new("lspci").output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
-    parse_gpus(&text)
+    parse_gpus(&stdout("lspci", &[]))
 }
 
 fn parse_gpus(lspci: &str) -> Gpus {

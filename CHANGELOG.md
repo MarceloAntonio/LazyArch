@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.1.0] - 2026-12-17
+
+### Added
+- Firewall (`--firewall`): ufw that blocks incoming connections, keeps SSH open if the SSH server is enabled
+- CPU Microcode (`--microcode`): intel-ucode or amd-ucode, only when the mkinitcpio `microcode` hook is set, the boot loader is never touched
+- Base Fonts (`--base-fonts`): Noto fonts for every language and emoji
+- Console Tools (`--console`): Bash completion, tmux and plocate with a daily file index
+- Container test (`tests/docker`) that runs real features in a throwaway Arch, also in CI
+
+### Changed
+- System Update and System Maintenance list what they will do and ask before acting, like every other feature
+- Bluetooth Setup adds PipeWire's Bluetooth audio when PipeWire is installed, instead of asking
+- Passing more than one option (`lazy-arch --gaming --audio`) is an error instead of running only the first
+
+### Fixed
+- Update Mirrors backs up `/etc/pacman.d/mirrorlist` before reflector rewrites it
+- Pacman Configuration adds ILoveCandy even when a commented `#ILoveCandy` line exists
+- Check Failed Services & Errors shows its output in `--dry-run` and a failed check no longer stops to ask whether to continue
+- A shell config or build folder that can't be written shows an error instead of crashing
+
 ## [2.0.0] - 2026-12-16
 
 ### Added

@@ -41,6 +41,18 @@ export const CATEGORIES = [
         plan: [["Enable", "automatic time sync (NTP)"]],
         run: ["sudo timedatectl set-ntp true"],
       },
+      {
+        name: "Firewall (ufw)", flag: "--firewall", checked: false,
+        about: "Blocks incoming connections and allows outgoing. If the SSH server is enabled it also allows SSH (rate-limited) so you are not locked out. Skipped if firewalld is enabled.",
+        plan: [["Install", "ufw"], ["Set", "block incoming connections, allow outgoing"], ["Enable", "ufw.service"]],
+        run: [
+          "sudo pacman -S --needed ufw",
+          "sudo ufw default deny incoming",
+          "sudo ufw default allow outgoing",
+          "sudo ufw enable",
+          "sudo systemctl enable --now ufw.service",
+        ],
+      },
     ],
   },
   {
@@ -102,6 +114,12 @@ export const CATEGORIES = [
           "sudo systemctl start systemd-zram-setup@zram0.service",
         ],
       },
+      {
+        name: "CPU Microcode", flag: "--microcode", checked: true,
+        about: "Installs intel-ucode or amd-ucode for your CPU, only when the mkinitcpio 'microcode' hook is already in HOOKS (the default on new installs). Otherwise it skips and never touches the boot loader.",
+        plan: [["Install", "intel-ucode"], ["Run", "rebuild the initramfs (mkinitcpio -P)"]],
+        run: ["sudo pacman -S --needed intel-ucode", "sudo mkinitcpio -P"],
+      },
     ],
   },
   {
@@ -114,6 +132,12 @@ export const CATEGORIES = [
         run: ["sudo pacman -S --needed ttf-jetbrains-mono-nerd ttf-firacode-nerd"],
       },
       {
+        name: "Base Fonts (Noto)", flag: "--base-fonts", checked: true,
+        about: "Fonts covering every language and emoji, so text no longer shows as empty boxes.",
+        plan: [["Install", "noto-fonts, noto-fonts-cjk, noto-fonts-emoji"]],
+        run: ["sudo pacman -S --needed noto-fonts noto-fonts-cjk noto-fonts-emoji"],
+      },
+      {
         name: "Change Shell", flag: "--shell", checked: true,
         about: "Switches you to Zsh, Fish, Nushell and others, with an optional Starship prompt.",
         plan: [
@@ -124,6 +148,16 @@ export const CATEGORIES = [
         run: [
           "sudo pacman -S --needed zsh zsh-completions starship zsh-autosuggestions zsh-syntax-highlighting",
           "chsh -s /usr/bin/zsh",
+        ],
+      },
+      {
+        name: "Console Tools", flag: "--console", checked: false,
+        about: "Pick from Bash completion, tmux and locate (fast file search, index refreshed daily).",
+        plan: [["Install", "bash-completion, tmux, plocate"], ["Enable", "plocate-updatedb.timer (daily file index)"]],
+        run: [
+          "sudo pacman -S --needed bash-completion tmux plocate",
+          "sudo systemctl enable --now plocate-updatedb.timer",
+          "sudo updatedb",
         ],
       },
       {
@@ -198,19 +232,18 @@ export const CATEGORIES = [
       {
         name: "System Update", flag: "--update", checked: false,
         about: "Updates official packages, AUR packages and Flatpak apps in one go.",
-        plan: null,
+        plan: [["Run", "full system upgrade (pacman -Syu), AUR update with yay, Flatpak update"]],
         run: ["sudo pacman -Syu", "yay -Sua", "flatpak update"],
       },
       {
         name: "System Maintenance", flag: "--maintenance", checked: false,
         about: "Removes orphaned packages, trims the package cache and old logs, and lists failed services.",
-        plan: null,
+        plan: [["Run", "remove packages nothing depends on (pacman -Rns), keep the last 3 versions, drop the cache of removed ones, delete journal logs older than 2 weeks, show failed services and this boot's errors"]],
         run: [
           "sudo pacman -Rns gtk2 python-wheel",
           "sudo paccache -r",
           "sudo paccache -ruk0",
           "sudo journalctl --vacuum-time=2weeks",
-          "systemctl --failed",
         ],
       },
     ],

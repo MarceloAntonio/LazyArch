@@ -43,7 +43,7 @@ pub fn run() {
             .interact()
             .or_quit();
 
-    let home = std::env::var("HOME").expect("HOME not set");
+    let home = system::home();
     let (extras, rc, lines) = if pretty { prompt_setup(name) } else { (&[][..], "", &[][..]) };
     let rc = Path::new(&home).join(rc);
     let rc_text = rc.display().to_string();
@@ -89,10 +89,10 @@ fn add_prompt_lines(rc: &Path, lines: &[&str]) {
     if system::dry_run() {
         return println!("[dry-run] would add to {}: {}", rc.display(), lines.join(" | "));
     }
-    if let Some(dir) = rc.parent() {
-        fs::create_dir_all(dir).expect("Failed to create config directory");
+    let written = rc.parent().map_or(Ok(()), fs::create_dir_all).and_then(|()| fs::write(rc, content));
+    if let Err(e) = written {
+        return ui::error(&format!("Could not write {}: {e}", rc.display()));
     }
-    fs::write(rc, content).expect("Failed to write shell config");
 
     ui::success(&format!("Updated {}", rc.display()));
     println!("  Tip: Starship icons need a Nerd Font (Desktop > Install Nerd Fonts) set in your terminal.");

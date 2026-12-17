@@ -1,4 +1,4 @@
-use crate::system::{is_enabled, pacman_install, sudo};
+use crate::system::{is_enabled, is_installed, pacman_install, sudo};
 use crate::ui::{self, OrQuit};
 use dialoguer::Confirm;
 
@@ -19,12 +19,8 @@ pub fn run() {
         packages.push("blueman");
     }
 
-    let pipewire = Confirm::with_theme(&ui::theme())
-        .with_prompt("Are you using PipeWire? (recommended)")
-        .default(true)
-        .interact()
-        .or_quit();
-
+    // Bluetooth headphones play through PipeWire's PulseAudio layer.
+    let pipewire = is_installed(&["pipewire"]);
     if pipewire {
         packages.push("pipewire-pulse");
     }
@@ -37,4 +33,7 @@ pub fn run() {
     sudo(&["systemctl", "enable", "--now", "bluetooth"]);
 
     ui::success("Bluetooth installed!");
+    if !pipewire {
+        println!("  Tip: for Bluetooth headphones, run Hardware > Audio (PipeWire) too.");
+    }
 }

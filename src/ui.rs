@@ -6,14 +6,14 @@ use dialoguer::{Confirm, MultiSelect};
 use crate::system::is_installed;
 
 pub fn banner() {
-    let art = r#"
+    let art = r"
   _                       _             _     
  | |    __ _ _____   _   / \   _ __ ___| |__  
  | |   / _` |_  / | | | / _ \ | '__/ __| '_ \ 
  | |__| (_| |/ /| |_| |/ ___ \| | | (__| | | |
  |_____\__,_/___|\__, /_/   \_\_|  \___|_| |_|
                   |___/                         
-"#;
+";
     println!("{}", art.bold().cyan());
     println!("  {} {}", "v".dimmed(), crate::VERSION.dimmed());
     if crate::system::dry_run() {

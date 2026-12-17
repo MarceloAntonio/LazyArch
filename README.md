@@ -31,16 +31,13 @@ The project follows the **KISS (Keep It Simple, Stupid)** philosophy, aiming for
 
 ---
 
-## What's new in v2.0.0
+## What's new in v2.1.0
 
-- `--dry-run`: see every command a feature would run, without changing anything. Works with the menu and any flag
-- Before acting, each feature lists what it will install, enable or edit, and asks to continue
-- Every command and its result is logged to `~/.cache/lazyarch/lazyarch.log`
-- Cleaner menu: done/total per category, finished items greyed out, Esc goes back, Ctrl+C quits cleanly
-- Safer hardware setup: NVIDIA cards older than the GTX 16xx are skipped instead of getting a driver that doesn't support them, and LTS/zen kernels get the DKMS driver
-- Arch Linux only: EndeavourOS runs after a warning, other derivatives are refused
-- `Install.sh` verifies the release's SHA-256 checksum
-- Removed: Windows VM (it relied on a third-party container image)
+- Four new features from the Arch Wiki's General recommendations: Firewall (ufw), CPU Microcode, Noto fonts for every language and emoji, and Console Tools (Bash completion, tmux, locate)
+- CPU Microcode only installs when the mkinitcpio `microcode` hook is already set: your boot loader is never touched
+- System Update and System Maintenance now show what they will do and ask first, like every other feature
+- Update Mirrors backs up your mirrorlist before rewriting it
+- Fixes: ILoveCandy with a commented line, Bluetooth detects PipeWire, extra options are refused instead of ignored
 
 Full list in the [CHANGELOG](CHANGELOG.md).
 
@@ -53,6 +50,7 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 - Mirror optimization via reflector, optionally refreshed every week
 - Install an AUR helper (yay or paru)
 - Automatic time sync (NTP)
+- Firewall with ufw (blocks incoming, allows outgoing)
 
 ### Hardware
 - GPU driver auto-detection and installation (Intel, AMD, NVIDIA, hybrid laptops) + gaming setup (Steam, Wine, Lutris, Gamemode, MangoHud)
@@ -62,9 +60,12 @@ Full list in the [CHANGELOG](CHANGELOG.md).
 - Printer support (CUPS)
 - Laptop power management (power-profiles-daemon or TLP)
 - zram compressed swap
+- CPU microcode (intel-ucode/amd-ucode), only when the mkinitcpio microcode hook is set
 
 ### Desktop
 - Nerd Fonts installer
+- Noto fonts for every language and emoji
+- Console tools: Bash completion, tmux, plocate
 - Shell switcher (Bash, Zsh, Fish, Nushell, Elvish, Tcsh) with optional Starship prompt and Zsh plugins
 - Flatpak + Flathub
 - Common apps (browsers, media, office, chat, ...)
@@ -154,6 +155,7 @@ Base System:
   --mirrors           Update Mirrors
   --aur               Install AUR Helper
   --time-sync         Time Sync (NTP)
+  --firewall          Firewall (ufw)
 
 Hardware:
   --gaming            GPU Drivers/Gaming Setup
@@ -163,10 +165,13 @@ Hardware:
   --printer           Printer Setup
   --power             Laptop Power Management
   --zram              zram (Compressed Swap)
+  --microcode         CPU Microcode
 
 Desktop:
   --fonts             Install Nerd Fonts
+  --base-fonts        Base Fonts (Noto)
   --shell             Change Shell
+  --console           Console Tools
   --flatpak           Flatpak + Flathub
   --apps              Common Apps
   --davinci           DaVinci Resolve (AUR)

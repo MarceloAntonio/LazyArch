@@ -4,7 +4,12 @@ use crate::ui;
 const PATH: &str = "/etc/pacman.conf";
 
 pub fn done() -> bool {
-    std::fs::read_to_string(PATH).is_ok_and(|c| c.lines().any(|l| l == "ILoveCandy"))
+    std::fs::read_to_string(PATH).is_ok_and(|c| has_candy(&c))
+}
+
+/// Only an active line counts: `#ILoveCandy` is off.
+fn has_candy(conf: &str) -> bool {
+    conf.lines().any(|l| l.trim() == "ILoveCandy")
 }
 
 pub fn run() {
@@ -30,11 +35,22 @@ pub fn run() {
         PATH,
     ]);
 
-    let content = std::fs::read_to_string(PATH).expect("Failed to read pacman.conf");
-    if !content.contains("ILoveCandy") {
+    if !done() {
         ui::info("Adding ILoveCandy...");
         sudo(&["sed", "-i", "/^Color$/a ILoveCandy", PATH]);
     }
 
     ui::success("Pacman configured!");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::has_candy;
+
+    #[test]
+    fn commented_candy_does_not_count() {
+        assert!(has_candy("[options]\nColor\nILoveCandy\n"));
+        assert!(!has_candy("[options]\nColor\n#ILoveCandy\n"));
+        assert!(!has_candy(""));
+    }
 }
